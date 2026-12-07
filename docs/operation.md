@@ -10,6 +10,3 @@ This procedure checks the measurement and recording system with the motor drive 
 6. Choose **Download data CSV**. Open the file and verify it contains multiple samples, advancing times and the displacement change you observed. If cameras participated, choose **Download images** and verify each expected camera produced images. Keep the CSV and images together.
 7. Record the firmware revision, installed sensor, calibration identifier and any missing readings alongside the files.
 
-## Before issuing a loaded-test manual
-
-Fill in the verified working load and travel for each fixture, the approved installation and alignment procedure, force calibration references and accepted error, pre-run limit and emergency-stop checks, unloading and specimen removal, and recovery after a fault or power loss. Validate these steps on the assembled machine and identify the hardware and firmware revisions covered.
