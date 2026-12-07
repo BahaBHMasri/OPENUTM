@@ -17,7 +17,6 @@ A student-built universal testing machine for polymers and selected composites. 
 | firmware/camera and firmware/camera2 | ESP32-CAM sketches and settings for each camera |
 | firmware/tools | Run `python3 firmware/tools/embed_web.py` from the repository root after editing the console. This rebuilds the header compiled into the controller. |
 
-This first snapshot collects development sources. Matching board-package versions, upload settings and an integrated hardware check are still needed for a reproducible firmware release. The controller currently creates an open Wi-Fi access point for bench development. The team still needs to choose reuse licenses for the firmware, hardware design files and documentation.
 
 ### AI DISCLOSURE
 
