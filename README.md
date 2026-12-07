@@ -2,6 +2,10 @@
 
 A student-built universal testing machine for polymers and selected composites. The frame and drive have a 20 kN design target. The verified operating range is pending mechanical testing and force calibration.
 
+# AI DISCLOSURE
+
+ChatGPT and Codex were used to help write and revise firmware and documentation, including the bench operation guide and the PCB serviceability plan. Our team is responsible for the design decisions and for verifying how the machine performs on the bench.
+
 ## Start here
 
 - [Bench operation guide](docs/operation.md) — check live readings, record a bench run and export the data.
