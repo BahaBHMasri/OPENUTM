@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Material test console hosted by the ESP32-S3.">
+  <title>Material Test Console</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<div id="lab-v2">
+<header><div class="brand"><span class="local-icon" aria-hidden="true">∿</span><strong>Test station</strong><span class="badge">UTM</span></div></header>
+<main>
+<div class="heading"><div><span class="eyebrow">MATERIAL TESTING</span><h2 id="session-title">Specimen</h2></div><span id="phase" class="status" aria-live="polite">Ready</span></div>
+<p id="import-note" class="import-notice" role="status" hidden></p>
+<section class="test-toolbar" aria-label="Test measurements and controls"><div class="metrics"><div><span>Peak force</span><strong id="peak">—</strong></div><div><span id="position-label">Live DRO position</span><strong id="travel">—</strong></div></div>
+<div class="run-controls"><div class="actions"><button class="primary" id="start">Start test</button><button id="stop" disabled>Stop test</button></div><p id="run-error" role="alert"></p></div><div class="toolbar-context"><p class="note" id="run-summary"></p><p class="note"><span id="source-label"></span></p></div></section>
+<div class="layout">
+<aside class="setup-sidebar">
+<div class="setup-tabs" role="group" aria-label="Configuration views"><button id="setup-tab" aria-pressed="true">Test</button><button id="specimen-tab" aria-pressed="false">Specimen</button><button id="standards-tab" aria-pressed="false">Standards</button></div>
+<p id="validation" role="alert"></p>
+<div id="setup-pane" class="setup-pane">
+<section class="panel"><h3>Test method</h3>
+<label>Test type<select id="type"><option value="tensile">Tensile</option><option value="bend">3-point bend</option><option value="compression">Compression</option></select></label>
+<label>Standard preset <span class="quiet">Presets</span><select id="standard"></select></label>
+<p class="note" id="method-note"></p>
+<label>Travel speed <span class="quiet">mm/min</span><input id="speed" type="number" min="0.001" max="1000" step="0.001" value="1"></label>
+<div class="setup-group"><h3>Test endpoint</h3><label>Displacement target source<select id="target-source"><option value="manual">Manual target</option><option value="preset" id="preset-target-option">From selected preset</option></select></label><label>Maximum displacement <span class="quiet">mm from test start</span><input id="target-displacement" type="number" min="0.001" max="1000" step="0.001" value="3"></label><p class="note" id="target-note"></p></div><div class="setup-group"><h3>Measurement acquisition</h3><label>Displacement source<select id="position-source"><option value="dro">DRO</option><option value="pulses">Motor pulses</option></select></label><label>Sampling rate <span class="quiet">samples/s · Hz</span><input id="sample-rate" type="number" min="1" max="1000" step="1" value="50" list="sampling-options"></label><datalist id="sampling-options"><option value="1"><option value="10"><option value="20"><option value="50"><option value="80"><option value="100"><option value="200"><option value="500"><option value="1000"></datalist><p class="note" id="sampling-note"></p></div>
+<div class="setup-group"><h3>Camera capture</h3><label class="toggle-label"><input id="cameras-enabled" type="checkbox" disabled><span>Capture images during test</span></label><label>Capture interval <span class="quiet">s</span><input id="capture" type="number" min="0.01" max="30" step="0.01" value="2"></label><p class="note" id="capture-note"></p></div>
+</section>
+
+</div>
+<section class="panel" id="specimen-pane" hidden><h3>Specimen geometry</h3><label>Specimen ID<input id="specimen" autocomplete="off" placeholder="Specimen ID" maxlength="30"></label><label>Shape<select id="shape"><option value="rectangle">Rectangular</option><option value="cylinder">Cylinder (solid)</option></select></label><div class="pair" id="rectangle-fields"><label>Width (mm)<input id="width" type="number" min="0.1" max="1000" step="0.1" value="10"></label><label><span id="thickness-label">Thickness (mm)</span><input id="thickness" type="number" min="0.1" max="1000" step="0.1" value="4"></label></div><label id="cylinder-fields" hidden>Diameter (mm)<input id="diameter" type="number" min="0.1" max="1000" step="0.1" value="10"></label><p class="note" id="area-note"></p><label><span id="length-label">Reference length (mm)</span><input id="length" type="number" min="0.1" max="1000" step="0.1" value="50"></label><p class="note" id="geometry-note"></p></section>
+<section class="panel" id="standards-pane" hidden>
+<h3>Standard presets</h3><p class="note">Store a standard, test type and the speed for your chosen procedure.</p>
+<label>Preset to edit<select id="preset-editor"></select></label>
+<div id="preset-fields">
+<label>Standard / procedure name<input id="preset-name" maxlength="80" placeholder="e.g. ISO 604 · my procedure"></label>
+<label>Test type<select id="preset-type"><option value="tensile">Tensile</option><option value="bend">3-point bend</option><option value="compression">Compression</option></select></label>
+<label>Travel speed <span class="quiet">mm/min</span><input id="preset-speed" type="number" min="0.001" max="1000" step="0.001" value="1"></label>
+<label>Endpoint definition<select id="preset-target-kind"><option value="displacement">Displacement (mm)</option><option value="strain">Engineering strain (%)</option></select></label><label id="preset-displacement-label">Displacement target <span class="quiet">mm · optional</span><input id="preset-displacement" type="number" min="0.001" max="1000" step="0.001" placeholder="Leave blank for manual target"></label><label id="preset-strain-label" hidden>Strain target <span class="quiet">% of initial length / height</span><input id="preset-strain" type="number" min="0.001" max="1000" step="0.001" placeholder="e.g. 25"></label><p class="note">Compression strain uses initial specimen height; tensile strain uses reference length. This is a travel-based strain target.</p><label>Procedure notes<textarea id="preset-notes" rows="3" maxlength="300" placeholder="Edition, specimen requirements, or method notes"></textarea></label>
+<div class="preset-actions"><button id="save-preset" class="primary">Save standard</button><button id="delete-preset" disabled>Delete</button></div>
+</div><p class="note" id="preset-feedback" aria-live="polite"></p>
+<p class="note">Built-in ISO entries use a 1 mm/min example procedure. Add a preset with the speed required by your actual method.</p>
+</section>
+
+</aside>
+<div class="work">
+<nav aria-label="Test views"><button id="tab-graphs" data-tab="graphs" aria-pressed="true">Graphs</button><button id="tab-data" data-tab="data" aria-pressed="false">Data</button><button id="tab-results" data-tab="results" aria-pressed="false">Results</button></nav>
+<div id="graphs" class="view">
+<section class="panel"><div class="section-head"><h3>Force–displacement</h3><span class="note">Hover or tap to inspect</span></div><div class="axis">Force (N)</div><svg id="force-chart" class="chart" width="100%" height="236" role="img" aria-label="Force versus displacement, select a point to inspect its measurements"></svg><div class="axis center">Crosshead displacement (mm)</div></section>
+<section class="panel"><div class="section-head"><h3 id="stress-title">Engineering stress–strain</h3><span class="badge">Travel-based estimate</span></div><div class="axis" id="stress-axis">Stress (MPa)</div><svg id="stress-chart" class="chart" width="100%" height="236" role="img" aria-label="Estimated stress versus strain based on recorded machine travel"></svg><div class="axis center" id="strain-axis">Estimated strain (%)</div></section>
+<section class="inspector" aria-label="Selected measurement"><div class="section-head"><strong id="point-label">Selected sample</strong><label class="sample-label">Sample <input id="sample" type="range" min="0" max="30" value="20" aria-label="Inspect sample"></label></div><div id="point-data" class="point-data" aria-live="polite"></div></section>
+</div>
+<div id="data" class="view" hidden><section class="panel"><div class="section-head"><h3>Measurement records</h3><div class="segmented"><button id="calibrated" aria-pressed="true">Processed</button><button id="raw" aria-pressed="false">Raw</button></div></div><div class="table-wrap"><table><thead id="data-head"></thead><tbody id="data-body"></tbody></table></div><p class="note">Selected sample and its neighbors · synchronized by timestamp and frame ID</p></section></div>
+<div id="results" class="view" hidden><section class="panel results-panel"><div class="section-head"><h3 id="results-title">Test results</h3><span class="badge" id="result-state">Ready</span></div><div id="result-rows"></div></section></div>
+<section class="panel downloads"><div class="section-head"><div><h3>Test files</h3><p id="download-note" class="note"></p></div><span class="local-icon" aria-hidden="true">↓</span></div><div class="file-actions"><button id="import-csv">Import CSV test</button><input id="csv-file" type="file" accept=".csv,text/csv,text/plain" aria-label="Select saved test CSV" hidden><button id="report" disabled>Export PDF report</button><button id="csv">Download data CSV</button><button id="images">Download images</button></div><p class="note" id="feedback" aria-live="polite"></p></section>
+</div></div></main></div>
+</body>
+</html>
