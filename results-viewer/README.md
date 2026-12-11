@@ -22,6 +22,3 @@ docker compose up -d
 
 Open `http://localhost:8088` on the host, or use the host's address from another device. To select another port, run `UTM_VIEWER_PORT=8090 docker compose up -d` in the same directory.
 
-## Edit the viewer
-
-Edit the HTML, CSS and JavaScript in [site/](site/), then open [site/index.html](site/index.html) to preview your changes. Docker Compose serves that same directory. The top-level HTML file is a separate, self-contained snapshot.
