@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Review exported OpenUTM tests.">
+  <title>OpenUTM Results Viewer</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<div id="lab-v2">
+<header class="station-header"><div class="brand"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M5 21h14M7 20V4h10v16M5 4h14M7 11h10M12 5v3m-2 0h4m-4 7h4m-2 0v4"/></svg><div><span class="station-label">Saved tests</span><h1>OpenUTM Results Viewer</h1></div></div><button class="primary" id="open">Import test</button>
+<input id="file" type="file" accept=".csv,text/csv,text/plain" hidden></header>
+<main><p id="feedback" role="status">Choose a CSV downloaded from the UTM to review its measurements.</p>
+<div id="review" hidden>
+<div class="heading"><div><span class="eyebrow" id="source"></span><h2 id="title"></h2></div><button id="print">Export PDF</button></div>
+<div class="review-layout">
+<aside class="settings-rail" aria-label="Recorded configuration">
+<section class="panel"><h3>Test method</h3><dl id="method-info"></dl></section>
+<section class="panel"><h3>Machine settings</h3><dl id="machine-info"></dl></section>
+<section class="panel"><h3>Specimen info</h3><dl id="specimen-info"></dl></section>
+<section class="panel" id="export-details"><h3>Export details</h3><dl id="extra-info"></dl></section>
+</aside>
+<div class="readings">
+<section class="panel"><h3 id="results-title">Results</h3><div class="summary-values" id="metrics"></div></section>
+<div id="graphs" class="view">
+<section class="panel"><div class="section-head"><h3 id="force-title">Force–displacement</h3><span class="note">Hover or tap to inspect</span></div><div class="axis">Force (N)</div><svg id="force-chart" class="chart" width="100%" height="236" role="img" aria-label="Force versus displacement, select a point to inspect its measurements"></svg><div class="axis center" id="travel-axis">Crosshead displacement (mm)</div></section>
+<section class="panel"><div class="section-head"><h3 id="stress-title">Engineering stress–strain</h3><span class="badge">Travel-based estimate</span></div><div class="axis" id="stress-axis">Stress (MPa)</div><svg id="stress-chart" class="chart" width="100%" height="236" role="img" aria-label="Estimated stress versus strain based on recorded machine travel"></svg><div class="axis center" id="strain-axis">Estimated strain (%)</div></section>
+<section class="inspector" aria-label="Selected measurement"><div class="section-head"><strong id="point-label">Selected sample</strong><label class="sample-label">Sample <input id="sample" type="range" min="0" max="30" value="20" aria-label="Inspect sample"></label></div><div id="point-data" class="point-data" aria-live="polite"></div></section>
+</div>
+<section class="panel"><div class="section-head"><h3>Measurement records</h3><div class="segmented"><button id="processed" aria-pressed="true">Processed</button><button id="raw" aria-pressed="false">Raw</button></div></div>
+<div class="table-wrap"><table><thead id="columns"></thead><tbody id="records"></tbody></table></div></section>
+</div></div></div></main><footer class="project-footer">
+  <div class="project-credit">
+    <strong class="project-wordmark"><svg aria-hidden="true" viewBox="0 0 36 36" focusable="false"><path d="M5 30V5h26v25M2 31h32M5 16h26" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M18 6v5m-4 0h8m-8 11h8m-4 0v7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 15h20v3H8z" fill="#e27b72"/></svg>OPEN<span>UTM</span></strong>
+    <span class="university"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m2 9 10-6 10 6H2zm3 3v6m5-6v6m4-6v6m5-6v6M3 21h18"/></svg>An-Najah National University</span>
+  </div>
+  <dl class="project-people">
+    <div><dt>Project team</dt><dd>Baha Masri · Mahmoud Minawi · Nidal Ishtaieh</dd></div>
+    <div><dt>Supervisor</dt><dd>Dr. Bahaa Shaqour</dd></div>
+  </dl>
+  <div class="project-links">
+    <a href="https://github.com/BahaBHMasri/OPENUTM" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18"/></svg>GitHub repository</a>
+    <a href="https://github.com/BahaBHMasri/OPENUTM/issues" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4zM8 9h8m-8 4h5"/></svg>Questions &amp; feedback</a>
+  </div>
+</footer>
+</div>
+</body>
+</html>

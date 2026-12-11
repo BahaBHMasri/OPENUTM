@@ -1,0 +1,8 @@
+services:
+  viewer:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    ports:
+      - "${UTM_VIEWER_PORT:-8088}:80"
+    volumes:
+      - ./site:/usr/share/nginx/html:ro

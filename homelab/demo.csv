@@ -1,0 +1,8 @@
+# data_kind,simulated
+# settings,"{""type"":""compression"",""shape"":""rectangle"",""width"":10,""thickness"":4,""length"":50,""specimen"":""Demo compression test"",""standard"":""none"",""speed"":12,""sampleRate"":1,""camerasEnabled"":false,""positionSource"":""dro"",""targetSource"":""manual"",""targetDisplacement"":0.8}"
+time_s,force_n,displacement_mm,stress_mpa,strain_percent
+0,0,0,0,0
+1,10,0.2,0.25,0.4
+2,21,0.4,0.525,0.8
+3,32,0.6,0.8,1.2
+4,25,0.8,0.625,1.6

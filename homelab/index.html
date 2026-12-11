@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Review exported OpenUTM tests.">
+  <title>OpenUTM Results Viewer</title>
+  <style>
+/* Dark instrument console. */
+:root { color-scheme: dark; }
+html, body { margin: 0; padding: 0; }
+.local-icon { display: inline-block; font-style: normal; font-size: 20px; line-height: 1; }
+
+
+#lab-v2{font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--base);border:1px solid var(--line);border-radius:14px;overflow:hidden}#lab-v2 *{box-sizing:border-box}#lab-v2 [hidden]{display:none!important}#lab-v2 header{padding:18px 100px 18px 22px;background:var(--paper);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}#lab-v2 .brand{display:flex;align-items:center;gap:10px}#lab-v2 strong{font-weight:600}#lab-v2 .badge{font-size:11px;padding:3px 7px;background:var(--soft);color:var(--teal);border-radius:5px}#lab-v2 .quiet,#lab-v2 .note{font-size:12px;color:var(--sub)}#lab-v2 main{padding:22px}#lab-v2 .heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}#lab-v2 .eyebrow{font-size:11px;letter-spacing:1.3px;color:var(--sub)}#lab-v2 h2{font-size:24px;font-weight:600;margin:4px 0 0;overflow-wrap:anywhere}#lab-v2 h3{font-size:14px;font-weight:600;margin:0}#lab-v2 p{margin:8px 0 0}#lab-v2 .status{font-size:12px;white-space:nowrap;color:var(--teal);background:var(--soft);padding:6px 10px;border-radius:20px}#lab-v2 .layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:18px}#lab-v2 aside,#lab-v2 .work,#lab-v2 .view{display:flex;flex-direction:column;gap:14px;min-width:0}#lab-v2 .panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:17px}#lab-v2 label{display:block;font-size:12px;margin-top:13px}#lab-v2 label>.quiet{float:right;font-size:11px}#lab-v2 input:not([type=range]),#lab-v2 select{width:100%;padding:9px;margin-top:5px;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;min-width:0}#lab-v2 input:disabled,#lab-v2 select:disabled{background:var(--base);color:var(--sub);opacity:.65;cursor:not-allowed}#lab-v2 button{font:500 12px system-ui;color:var(--ink);padding:10px 12px;background:var(--paper);border:1px solid var(--line);border-radius:6px;cursor:pointer}#lab-v2 button:disabled{opacity:.4;cursor:not-allowed}#lab-v2 button.primary{background:var(--teal);color:var(--on);border-color:var(--teal)}#lab-v2 button[aria-pressed=true]{background:var(--soft);color:var(--teal);border-color:transparent}#lab-v2 .actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:18px}#lab-v2 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}#lab-v2 .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#lab-v2 .metrics>div{padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:9px}#lab-v2 .metrics span{display:block;font-size:12px;color:var(--sub)}#lab-v2 .metrics strong{display:block;font-size:22px;margin-top:6px;font-variant-numeric:tabular-nums}#lab-v2 .metrics small{font-size:12px;color:var(--sub);font-weight:400}#lab-v2 nav{display:flex;gap:6px;border-bottom:1px solid var(--line);padding-bottom:9px}#lab-v2 nav button{border-color:transparent;background:transparent}#lab-v2 .section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#lab-v2 .axis{font-size:11px;color:var(--sub);margin-top:8px}#lab-v2 .center{text-align:center;margin-top:0}#lab-v2 .chart{display:block;touch-action:pan-y}#lab-v2 .chart text{font:11px system-ui;fill:var(--sub)}#lab-v2 .inspector{border-left:3px solid var(--teal);padding:10px 14px;background:var(--soft);border-radius:0 6px 6px 0}#lab-v2 .sample-label{margin:0;display:flex;gap:8px;align-items:center;font-size:11px}#lab-v2 input[type=range]{width:105px;accent-color:var(--teal)}#lab-v2 .point-data{display:flex;flex-wrap:wrap;gap:5px 16px;margin-top:8px;font-size:12px;font-variant-numeric:tabular-nums}#lab-v2 .file-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}#lab-v2 #feedback:empty{display:none}#lab-v2 .segmented{display:flex;gap:4px}#lab-v2 .table-wrap{overflow-x:auto}#lab-v2 table{width:100%;border-collapse:collapse;font-size:12px;margin-top:15px;font-variant-numeric:tabular-nums}#lab-v2 th,#lab-v2 td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}#lab-v2 th{color:var(--sub);font-weight:500}#lab-v2 tr.selected{background:var(--soft)}#lab-v2 .result-row{display:flex;justify-content:space-between;align-items:baseline;gap:15px;border-bottom:1px solid var(--line);padding:15px 0;font-size:13px}#lab-v2 .result-row strong{text-align:right;font-variant-numeric:tabular-nums}#lab-v2 #validation{font-size:12px;color:var(--error)}#lab-v2 #validation:empty{display:none}
+@media(max-width:730px){#lab-v2 .layout{grid-template-columns:1fr}#lab-v2 aside{display:grid;grid-template-columns:1fr 1fr;align-items:start}#lab-v2 main{padding:14px}#lab-v2 header{padding:15px}#lab-v2 .metrics strong{font-size:20px}}
+@media(max-width:460px){#lab-v2 aside{display:flex}#lab-v2 .heading{align-items:start;flex-direction:column}#lab-v2 .metrics{gap:6px}#lab-v2 .metrics>div{padding:10px}#lab-v2 .metrics strong{font-size:18px}#lab-v2 .panel{padding:13px}#lab-v2 .result-row{flex-wrap:wrap;gap:5px}#lab-v2 .brand .badge{display:none}}
+@media(pointer:coarse){#lab-v2 button,#lab-v2 select,#lab-v2 input:not([type=range]){min-height:44px}#lab-v2 input,#lab-v2 select{font-size:16px!important}}
+
+
+
+#lab-v2{border:0;border-radius:0;min-height:100vh;background:var(--base)}
+#lab-v2 header{padding:17px 28px;min-height:64px}#lab-v2 .connection-strip{display:flex;gap:20px;flex-wrap:wrap;font-size:12px;color:var(--teal)}
+#lab-v2 main{padding:24px 28px 30px;max-width:2000px;margin:auto}#lab-v2 .heading{margin-bottom:22px}#lab-v2 h2{font-size:26px}
+#lab-v2 .layout{grid-template-columns:256px minmax(0,1fr);gap:20px;align-items:start}
+#lab-v2 .work{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+#lab-v2 .metrics{grid-column:1/-1;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+#lab-v2 .metrics>div{padding:16px 18px}#lab-v2 .metrics strong{font-size:26px;letter-spacing:-.7px}
+#lab-v2 .panel{padding:18px;border-radius:9px}#lab-v2 .work>.right-rail{display:flex;flex-direction:column;gap:14px;grid-column:2;grid-row:2}
+#lab-v2 #graphs{grid-column:1;grid-row:2;display:grid;grid-template-columns:1fr;gap:16px}
+#lab-v2 .inspector{grid-column:1/-1;padding:14px 16px}#lab-v2 .point-data{gap:8px 16px;font-size:13px;min-height:20px}
+#lab-v2 .lower{grid-column:1/-1;min-width:0}#lab-v2 nav{margin-bottom:14px}
+#lab-v2 .summary-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}
+#lab-v2 .summary-row span{color:var(--sub)}#lab-v2 .summary-row strong{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#lab-v2 .mini-label{font-size:10px;letter-spacing:.9px;color:var(--sub)}#lab-v2 .camera-line{display:flex;align-items:center;gap:12px;margin-top:18px}#lab-v2 .online-dot{color:var(--teal)}
+
+#lab-v2 .actions{grid-template-columns:1fr 1fr}#lab-v2 .file-actions{display:grid;grid-template-columns:1fr}#lab-v2 .file-actions button{width:100%}
+#lab-v2 .table-wrap{width:100%}#lab-v2 table{margin-top:12px}#lab-v2 td,#lab-v2 th{padding:11px 12px}#lab-v2 .lower #results{display:grid;grid-template-columns:1.3fr 1fr;align-items:start}
+#lab-v2 .graph-panel .note{max-width:100%}
+@media(min-width:1500px){#lab-v2 #graphs{grid-template-columns:1fr 1fr}#lab-v2 .chart{height:236px}#lab-v2 .right-rail{grid-row:2/4!important}#lab-v2 .lower{grid-column:1;grid-row:3}#lab-v2 .work{grid-template-rows:auto auto 1fr}#lab-v2 .lower #results{grid-template-columns:1fr}}
+@media(max-width:1199px){#lab-v2 .work{grid-template-columns:minmax(0,1fr)}#lab-v2 .work>.right-rail{grid-column:1;grid-row:auto;display:grid;grid-template-columns:1fr 1fr}#lab-v2 .lower{grid-row:3}#lab-v2 .layout{grid-template-columns:240px minmax(0,1fr)}#lab-v2 .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}#lab-v2 main{padding:18px}#lab-v2 .lower #results{grid-template-columns:1fr}}
+@media(max-width:800px){#lab-v2 .layout{grid-template-columns:1fr}#lab-v2 .layout>aside{display:grid;grid-template-columns:1fr 1fr}#lab-v2 #graphs{grid-template-columns:1fr 1fr}#lab-v2 .work{display:flex}#lab-v2 .work>.right-rail{display:grid;width:100%}#lab-v2 .metrics{width:100%}#lab-v2 header{padding:16px}#lab-v2 .connection-strip{gap:12px}#lab-v2 .lower{width:100%}}
+@media(max-width:560px){#lab-v2 .layout>aside,#lab-v2 #graphs,#lab-v2 .work>.right-rail{display:flex;flex-direction:column}#lab-v2 .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#lab-v2 .metrics strong{font-size:23px}#lab-v2 main{padding:12px}#lab-v2 .panel{padding:15px}#lab-v2 .work>.right-rail>*{width:100%}#lab-v2 .connection-strip{font-size:11px}#lab-v2 .metrics>div:last-child{grid-column:1/-1}}
+
+
+/* Four primary readings; frame count lives in Camera & storage. */
+#lab-v2 .metrics { grid-template-columns:repeat(4,minmax(0,1fr)); }
+@media(max-width:1199px){#lab-v2 .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }}
+@media(max-width:560px){#lab-v2 .metrics>div:last-child { grid-column:auto; }}
+
+#lab-v2 .import-notice{margin:0 0 18px;padding:12px 16px;background:var(--soft);color:var(--ink);border-radius:6px;font-size:12px;overflow-wrap:anywhere;}
+
+/* Configuration workspace */
+#lab-v2 .setup-sidebar,#lab-v2 .setup-pane{display:flex;flex-direction:column;gap:14px;min-width:0}
+#lab-v2 .setup-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--paper);padding:5px;border:1px solid var(--line);border-radius:9px}
+#lab-v2 .setup-tabs button{padding:10px 6px;border:0;font-size:12px}
+#lab-v2 .setup-group{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+#lab-v2 .setup-group h3{font-size:12px;color:var(--sub);letter-spacing:.3px}
+#lab-v2 label.toggle-label{display:flex;align-items:center;gap:9px;font-size:13px;margin:14px 0}
+#lab-v2 input[type=checkbox]{width:17px!important;height:17px;min-height:17px;margin:0;accent-color:var(--teal);flex-shrink:0}
+#lab-v2 textarea{width:100%;min-width:0;resize:vertical;padding:9px;margin-top:5px;color:var(--ink);background:var(--paper);font:inherit;border:1px solid var(--line);border-radius:6px}
+#lab-v2 .preset-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#lab-v2 .run-controls .actions{margin-top:0}
+#lab-v2 #preset-feedback{overflow-wrap:anywhere}
+#lab-v2 .camera-indicator{display:inline-flex;align-items:center;gap:8px;color:var(--sub)}
+#lab-v2 .status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sub);opacity:.55}
+#lab-v2 .status-dot[data-status=enabled]{background:var(--teal);opacity:1}
+#lab-v2 .status-dot[data-status=active]{background:var(--teal);opacity:1;box-shadow:0 0 0 3px var(--soft)}
+#lab-v2 .status-dot[data-status=disabled]{background:var(--sub);opacity:.4}
+#lab-v2 .status-dot[data-status=offline]{background:var(--sub);opacity:.55}
+#lab-v2 #sampling-note,#lab-v2 #capture-note{font-size:11px}
+@media(min-width:1200px){#lab-v2 .layout{grid-template-columns:280px minmax(0,1fr)}}
+@media(max-width:800px){#lab-v2 .layout>.setup-sidebar{display:flex}#lab-v2 .setup-pane{display:grid;grid-template-columns:1fr 1fr;align-items:start}}
+@media(max-width:560px){#lab-v2 .setup-pane{display:flex}}
+
+/* Compact measurement strip with primary actions always above the workspace. */
+#lab-v2 main{padding-top:18px}
+#lab-v2 .heading{margin-bottom:14px}
+#lab-v2 .test-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:12px 16px;margin-bottom:18px}
+#lab-v2 .test-toolbar .metrics{display:grid;grid-column:1;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;min-width:0;max-width:900px;width:100%}
+#lab-v2 .test-toolbar .metrics>div{border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;padding:0 18px;min-width:0}
+#lab-v2 .test-toolbar .metrics>div:first-child{padding-left:0}
+#lab-v2 .test-toolbar .metrics>div:last-child{border-right:0;grid-column:auto}
+#lab-v2 .test-toolbar .metrics span{font-size:11px}
+#lab-v2 .test-toolbar .metrics strong{font-size:20px;letter-spacing:-.3px;margin-top:2px;white-space:nowrap}
+#lab-v2 .test-toolbar .run-controls{grid-column:2;justify-self:end}
+#lab-v2 .test-toolbar .actions{display:flex;gap:8px;margin:0}
+#lab-v2 .test-toolbar .actions button{white-space:nowrap;min-height:40px;padding:11px 22px}
+#lab-v2 .toolbar-context{grid-column:1/-1;display:flex;justify-content:space-between;gap:6px 18px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:7px}
+#lab-v2 .toolbar-context p{margin:0;font-size:11px}
+#lab-v2 .setup-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+#lab-v2 .setup-tabs button{padding:10px 4px}
+#lab-v2 .setup-sidebar .panel{padding:15px}
+#lab-v2 .setup-sidebar label{margin-top:10px}
+#lab-v2 .setup-sidebar .setup-group{margin-top:15px;padding-top:12px}
+#lab-v2 .setup-sidebar .setup-pane{display:flex}
+#lab-v2 .work{grid-template-rows:auto auto;row-gap:14px}
+#lab-v2 #graphs{grid-row:1}
+#lab-v2 .work>.right-rail{grid-row:1!important}
+#lab-v2 .lower{grid-row:2}
+#lab-v2 .setup-sidebar #validation{margin:0}
+@media(min-width:1500px){#lab-v2 .work>.right-rail{grid-row:1/3!important}}
+@media(max-width:1199px){#lab-v2 .work>.right-rail{grid-row:3!important}#lab-v2 .lower{grid-row:2}}
+@media(max-width:800px){#lab-v2 .test-toolbar{gap:12px;padding:12px}#lab-v2 .test-toolbar .metrics>div{padding:0 10px}#lab-v2 .test-toolbar .metrics strong{font-size:17px}#lab-v2 .test-toolbar .actions button{padding:10px 12px}#lab-v2 .test-toolbar{grid-template-columns:1fr}#lab-v2 .test-toolbar .metrics{grid-column:1}#lab-v2 .test-toolbar .run-controls{grid-column:1;justify-self:end}#lab-v2 .toolbar-context{grid-column:1}#lab-v2 .work>.right-rail{order:2}#lab-v2 .lower{order:1}}
+@media(max-width:480px){#lab-v2 .test-toolbar .metrics{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}#lab-v2 .test-toolbar .metrics>div:nth-child(3){padding-left:0}#lab-v2 .test-toolbar .metrics>div:nth-child(2){border-right:0}#lab-v2 .test-toolbar .run-controls{justify-self:stretch}#lab-v2 .test-toolbar .actions{display:grid;grid-template-columns:1fr 1fr}#lab-v2 .test-toolbar .metrics strong{font-size:19px}}
+
+/* Keep camera details and long IDs inside the existing panel layout. */
+#lab-v2 .right-rail .panel{min-width:0;max-width:100%}
+#lab-v2 .summary-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:start}
+#lab-v2 .summary-row strong{min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+#lab-v2 .camera-line>div{min-width:0;flex:1}
+#lab-v2 #camera-state{white-space:pre-line;overflow-wrap:anywhere}
+#lab-v2 #camera-message{overflow-wrap:anywhere;line-height:1.6}
+#lab-v2 #camera-message:empty{display:none}
+#lab-v2 #camera-last{font-variant-numeric:tabular-nums}
+#lab-v2 .status-dot[data-status=preparing]{background:var(--teal);opacity:.7}
+#lab-v2 .connection-strip{min-width:0;gap:10px 20px}
+#lab-v2 .camera-indicator{min-width:0;overflow-wrap:anywhere}
+
+/* Console workspace: configuration starts beside the measurement strip. */
+#lab-v2{--base:#081919;--paper:#081919;--ink:#c7c2ba;--sub:#b7b1a9;--line:#4d524b;--teal:#c7c2ba;--on:#c7c2ba;--soft:#223330;--error:#ce1a1e}
+#lab-v2 header{background:#081919;border-bottom-color:#4d524b}
+#lab-v2 .brand>.local-icon{color:#c7c2ba}
+#lab-v2 main{max-width:1920px;padding:24px 28px 32px}
+#lab-v2 .heading{margin-bottom:22px}
+#lab-v2 .layout{grid-template-columns:260px minmax(0,1fr);gap:22px}
+#lab-v2 .work{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto auto;align-content:start;gap:18px;align-items:start}
+#lab-v2 .test-toolbar{grid-column:1/-1;grid-row:1;margin:0;padding:16px 18px;background:var(--soft);border-color:#4d524b}
+#lab-v2 .test-toolbar .metrics{max-width:none}
+#lab-v2 #graphs{grid-column:1;grid-row:2;grid-template-columns:1fr;gap:16px;min-width:0}
+#lab-v2 .work>.right-rail{grid-column:2;grid-row:2!important;gap:16px}
+#lab-v2 .measurements{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:16px;min-width:0}
+#lab-v2 .setup-sidebar{gap:12px}
+#lab-v2 .setup-tabs{padding:5px;background:#223330;border-color:#4d524b}
+#lab-v2 .setup-tabs button[aria-pressed=true]{background:#65060e;color:#c7c2ba}
+#lab-v2 .setup-sidebar .panel{padding:17px}
+#lab-v2 .panel{border-radius:12px}
+#lab-v2 .inspector{background:#223330;border-left-color:#c7c2ba;border-radius:0 9px 9px 0}
+#lab-v2 input:not([type=range]),#lab-v2 select,#lab-v2 textarea{background:#081919}
+#lab-v2 button.primary{background:#65060e;border-color:#4d524b;color:#c7c2ba;font-weight:650}
+#lab-v2 button:not(:disabled):hover{border-color:#c7c2ba;background:#223330}
+#lab-v2 button.primary:not(:disabled):hover{background:#ce1a1e;color:#c7c2ba}
+#lab-v2 :is(button,input,select,textarea):focus-visible{outline:2px solid #c7c2ba;outline-offset:3px}
+#lab-v2 .test-toolbar .metrics strong{font-size:23px}
+#lab-v2 .toolbar-context{padding-top:10px;margin-top:3px}
+#lab-v2 .summary-row{gap:10px}
+#lab-v2 .file-actions{gap:10px}
+#lab-v2 .lower nav{margin-bottom:12px}
+@media(min-width:1500px){#lab-v2 #graphs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1199px){
+ #lab-v2 .layout{grid-template-columns:235px minmax(0,1fr);gap:16px}
+ #lab-v2 .work{grid-template-columns:minmax(0,1fr)}
+ #lab-v2 .work>.right-rail{grid-column:1;grid-row:3!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #lab-v2 .test-toolbar{grid-template-columns:1fr;gap:14px}
+ #lab-v2 .test-toolbar .run-controls{grid-column:1;justify-self:end}
+ #lab-v2 .test-toolbar .metrics>div{padding:0 10px}
+ #lab-v2 main{padding:20px}
+}
+@media(max-width:800px){
+ #lab-v2 .layout{display:flex;flex-direction:column}
+ #lab-v2 .setup-sidebar,#lab-v2 .work{width:100%}
+ #lab-v2 .work{display:grid}
+ #lab-v2 .work>.right-rail{order:initial}
+ #lab-v2 .lower{order:initial}
+ #lab-v2 .heading{margin-bottom:16px}
+}
+@media(max-width:560px){
+ #lab-v2 main{padding:14px}
+ #lab-v2 .work>.right-rail{display:flex;flex-direction:column}
+ #lab-v2 .test-toolbar{padding:14px}
+ #lab-v2 .test-toolbar .metrics strong{font-size:20px}
+ #lab-v2 .test-toolbar .actions button{padding:10px 15px}
+}
+
+/* Selected controls */
+#lab-v2 .setup-tabs{background:#081919}
+#lab-v2 .setup-tabs button[aria-pressed=true]{background:#65060e;color:#c7c2ba}
+#lab-v2 button[aria-pressed=true]{background:#65060e;color:#c7c2ba}
+#lab-v2 .status-dot[data-status=active]{background:#ce1a1e}
+#lab-v2 .inspector{border-left-color:#ce1a1e}
+
+/* Camera states belong beside each camera; run state belongs beside its controls. */
+#lab-v2 .camera-line{margin-top:16px}
+#lab-v2 #camera-state{display:flex;flex-direction:column;gap:16px;white-space:normal}
+#lab-v2 .camera-status-row{align-items:baseline}
+#lab-v2 .camera-status-row>div{min-width:0;display:flex;flex-direction:column;gap:3px}
+#lab-v2 .test-toolbar .run-controls{display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:200px}
+#lab-v2 #phase{display:flex;align-items:center;justify-content:center;gap:9px;font-size:13px;font-weight:600;letter-spacing:.2px;white-space:normal;text-align:center;padding:10px 14px;border:1px solid #4d524b;border-radius:8px;background:#223330;color:#c7c2ba}
+#lab-v2 #phase[data-status=running]{color:#c7c2ba;border-color:#4d524b;background:#223330}
+#lab-v2 #phase[data-status=preparing]{color:#c7c2ba;border-color:#4d524b;background:#223330}
+#lab-v2 #phase[data-status=error]{color:#ce1a1e;border-color:#4d524b;background:#223330}
+#lab-v2 #phase[data-status=offline]{color:var(--sub);border-color:var(--line);background:var(--paper)}
+#lab-v2 .test-toolbar .actions button{flex:1}
+
+/* Compact, test-specific results with values directly below their labels. */
+#lab-v2 .lower #results{display:block;width:100%;max-width:none}
+#lab-v2 .results-panel{padding:18px}
+#lab-v2 #result-rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+#lab-v2 .result-metric{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--base);min-width:0}
+#lab-v2 .result-metric>span{display:block;font-size:12px;color:var(--sub);line-height:1.4}
+#lab-v2 .result-metric>strong{display:block;margin-top:6px;font-size:20px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:1100px){#lab-v2 #result-rows{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(max-width:560px){#lab-v2 .result-metric{padding:10px}#lab-v2 .result-metric>strong{font-size:17px}}
+
+
+body{background:#081919;color:#c7c2ba}
+#lab-v2 .devices{display:grid;gap:12px}
+#lab-v2 .device-row,#lab-v2 .device-state{display:flex;align-items:center;gap:10px}
+#lab-v2 .device-row{justify-content:space-between}
+#lab-v2 .device-state{font-size:12px}
+#lab-v2 .toggle-label:has(input:disabled){color:#4d524b}
+#lab-v2 button,.calibrate-button{background:#65060e;color:#c7c2ba}
+#lab-v2 .calibrate-button{display:inline-block;text-decoration:none;font-size:12px;border:1px solid #4d524b;border-radius:6px;padding:4px 10px;margin-top:5px}
+#lab-v2 #run-error{font-size:12px;max-width:26ch}
+#lab-v2 :is(#run-error,#capture-note,#download-note):empty{display:none}
+#lab-v2 .test-toolbar #current-force{font-size:clamp(14px,1.35vw,22px);white-space:normal}
+
+
+/* One lamp shape across device, camera and controller status. */
+#lab-v2 .camera-light,#lab-v2 #phase::before{
+  display:inline-block;width:9px;height:9px;flex:0 0 9px;
+  border-radius:50%;background:var(--line);
+}
+#lab-v2 #phase::before{content:""}
+#lab-v2 .camera-light[data-status=online],
+#lab-v2 #phase:is([data-status=ready],[data-status=running],[data-status=preparing],[data-status=complete])::before{background:#48ed78}
+#lab-v2 .camera-light[data-status=offline],
+#lab-v2 #phase:is([data-status=offline],[data-status=error],[data-status=unavailable])::before{background:#ce1a1e}
+
+/* Shared instrument mark and typography for the station and project credits. */
+#lab-v2 .ui-icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#lab-v2 .station-header, #lab-v2 .project-footer { background: var(--soft); }
+#lab-v2 .station-header { padding: 14px clamp(16px, 2vw, 32px); }
+#lab-v2 .station-header .brand { gap: 14px; }
+#lab-v2 .brand .ui-icon { width: 32px; height: 38px; color: #e6dfd2; }
+.station-label, .project-people dt { font: 600 12px/1.4 ui-monospace, monospace; letter-spacing: .08em; }
+#lab-v2 .station-header h1 { margin: 2px 0 0; font-size: clamp(20px, 2vw, 26px); line-height: 1.2; letter-spacing: -.025em; color: #f1eadf; }
+.file-tools { min-width: 0; display: grid; align-content: start; gap: 16px; }
+.developer-options a { color: inherit; text-underline-offset: 3px; }
+.dev-calibrate { display: flex; justify-content: space-between; padding: 9px 12px; margin: 14px 0 8px; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; text-decoration: none; }
+.dev-row { display: flex; align-items: baseline; gap: 12px; padding: 7px 0; font-size: 13px; }
+.dev-row span { margin-right: auto; }
+#lab-v2 .project-footer {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 18px 32px;
+  padding: 24px clamp(16px, 2vw, 32px);
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+.project-credit {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #475651;
+}
+#lab-v2 .project-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  color: #f1eadf;
+  font: 750 clamp(25px, 2vw, 34px)/1 system-ui,sans-serif;
+  letter-spacing: -.045em;
+}
+.project-wordmark svg { align-self: center; width: 1em; height: 1em; margin-right: 10px; }
+.project-wordmark span { font-weight: 450; }
+.project-credit .university, .project-links a { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.project-credit .university { padding-left: 18px; border-left: 1px solid #61706b; }
+.project-people { display: flex; flex-wrap: wrap; gap: 14px 36px; margin: 0; }
+.project-people dt { color: var(--sub); font: 500 12px/1.3 system-ui,sans-serif; letter-spacing: normal; }
+.project-people dd { margin: 4px 0 0; color: #e4dfd6; }
+.project-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.project-links a { color: inherit; padding: 6px 0; text-underline-offset: 4px; }
+.project-links a:hover, .developer-options a:hover { color: white; }
+.project-links a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.controller-link { display: inline-flex; gap: 8px; align-items: center; margin-inline-start: auto; font-size: 13px; }
+@media (max-width: 600px) {
+  #lab-v2 .project-footer { grid-template-columns: 1fr; }
+  .project-credit { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .project-credit .university { padding: 0; border: 0; }
+}
+
+#lab-v2 main { max-width: 1450px; min-height: 45vh; }
+#lab-v2 #review { display: grid; gap: 16px; margin-top: 16px; }
+#lab-v2 #review .heading { margin: 0; }
+#lab-v2 #graphs { grid-template-columns: repeat(auto-fit,minmax(min(100%,420px),1fr)); }
+#lab-v2 .inspector { grid-column: 1/-1; }
+@media print {
+  #lab-v2 button, #lab-v2 #feedback, #lab-v2 .sample-label, .project-links { display: none; }
+  #lab-v2 .panel { break-inside: avoid; }
+  #lab-v2 #graphs { display: block; }
+}
+
+#lab-v2 .review-layout { display:grid; grid-template-columns:minmax(230px,280px) minmax(0,1fr); gap:14px; align-items:start; }
+#lab-v2 .settings-rail, #lab-v2 .readings { display:grid; gap:10px; min-width:0; }
+#lab-v2 .review-layout .panel { padding:13px 15px; min-width:0; }
+#lab-v2 .settings-rail dl { margin:8px 0 0; }
+#lab-v2 .settings-rail dl div { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:8px; padding:4px 0; border-top:1px solid var(--line); font-size:12px; }
+.settings-rail dt { color:var(--sub); } .settings-rail dd { margin:0; text-align:right; overflow-wrap:anywhere; }
+
+#lab-v2 .summary-values { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:10px 14px; margin-top:9px; }
+.summary-values span,.summary-values strong { display:block; }
+.summary-values span { font-size:12px; color:var(--sub); }
+.summary-values strong { font-size:17px; font-variant-numeric:tabular-nums; }
+#lab-v2 .readings #graphs { grid-area:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+#lab-v2 #graphs>section { min-width:0; grid-area:auto; }
+#lab-v2 #graphs>.inspector { grid-column:1/-1; }
+#lab-v2 #graphs:has(section:nth-child(2)[hidden]) { grid-template-columns:1fr; }
+@media(max-width:1000px) { #lab-v2 .readings #graphs { grid-template-columns:1fr; } }
+@media(max-width:720px) { #lab-v2 .review-layout { grid-template-columns:minmax(0,1fr); } }
+@media print { #lab-v2 .review-layout { display:block; } #lab-v2 .settings-rail { grid-template-columns:repeat(2,1fr); margin-bottom:10px; } #lab-v2 .readings #graphs { display:block; } }
+
+</style>
+  
+</head>
+<body>
+<div id="lab-v2">
+<header class="station-header"><div class="brand"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M5 21h14M7 20V4h10v16M5 4h14M7 11h10M12 5v3m-2 0h4m-4 7h4m-2 0v4"/></svg><div><span class="station-label">Saved tests</span><h1>OpenUTM Results Viewer</h1></div></div><button class="primary" id="open">Import test</button>
+<input id="file" type="file" accept=".csv,text/csv,text/plain" hidden></header>
+<main><p id="feedback" role="status">Choose a CSV downloaded from the UTM to review its measurements.</p>
+<div id="review" hidden>
+<div class="heading"><div><span class="eyebrow" id="source"></span><h2 id="title"></h2></div><button id="print">Export PDF</button></div>
+<div class="review-layout">
+<aside class="settings-rail" aria-label="Recorded configuration">
+<section class="panel"><h3>Test method</h3><dl id="method-info"></dl></section>
+<section class="panel"><h3>Machine settings</h3><dl id="machine-info"></dl></section>
+<section class="panel"><h3>Specimen info</h3><dl id="specimen-info"></dl></section>
+<section class="panel" id="export-details"><h3>Export details</h3><dl id="extra-info"></dl></section>
+</aside>
+<div class="readings">
+<section class="panel"><h3 id="results-title">Results</h3><div class="summary-values" id="metrics"></div></section>
+<div id="graphs" class="view">
+<section class="panel"><div class="section-head"><h3 id="force-title">Force–displacement</h3><span class="note">Hover or tap to inspect</span></div><div class="axis">Force (N)</div><svg id="force-chart" class="chart" width="100%" height="236" role="img" aria-label="Force versus displacement, select a point to inspect its measurements"></svg><div class="axis center" id="travel-axis">Crosshead displacement (mm)</div></section>
+<section class="panel"><div class="section-head"><h3 id="stress-title">Engineering stress–strain</h3><span class="badge">Travel-based estimate</span></div><div class="axis" id="stress-axis">Stress (MPa)</div><svg id="stress-chart" class="chart" width="100%" height="236" role="img" aria-label="Estimated stress versus strain based on recorded machine travel"></svg><div class="axis center" id="strain-axis">Estimated strain (%)</div></section>
+<section class="inspector" aria-label="Selected measurement"><div class="section-head"><strong id="point-label">Selected sample</strong><label class="sample-label">Sample <input id="sample" type="range" min="0" max="30" value="20" aria-label="Inspect sample"></label></div><div id="point-data" class="point-data" aria-live="polite"></div></section>
+</div>
+<section class="panel"><div class="section-head"><h3>Measurement records</h3><div class="segmented"><button id="processed" aria-pressed="true">Processed</button><button id="raw" aria-pressed="false">Raw</button></div></div>
+<div class="table-wrap"><table><thead id="columns"></thead><tbody id="records"></tbody></table></div></section>
+</div></div></div></main><footer class="project-footer">
+  <div class="project-credit">
+    <strong class="project-wordmark"><svg aria-hidden="true" viewBox="0 0 36 36" focusable="false"><path d="M5 30V5h26v25M2 31h32M5 16h26" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M18 6v5m-4 0h8m-8 11h8m-4 0v7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 15h20v3H8z" fill="#e27b72"/></svg>OPEN<span>UTM</span></strong>
+    <span class="university"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m2 9 10-6 10 6H2zm3 3v6m5-6v6m4-6v6m5-6v6M3 21h18"/></svg>An-Najah National University</span>
+  </div>
+  <dl class="project-people">
+    <div><dt>Project team</dt><dd>Baha Masri · Mahmoud Minawi · Nidal Ishtaieh</dd></div>
+    <div><dt>Supervisor</dt><dd>Dr. Bahaa Shaqour</dd></div>
+  </dl>
+  <div class="project-links">
+    <a href="https://github.com/BahaBHMasri/OPENUTM" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18"/></svg>GitHub repository</a>
+    <a href="https://github.com/BahaBHMasri/OPENUTM/issues" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4zM8 9h8m-8 4h5"/></svg>Questions &amp; feedback</a>
+  </div>
+</footer>
+</div>
+<script>
+'use strict';
+// CSV quoting and chart scaling follow the ESP32 console.
+function parseCsv(text) {
+  text = text.replace(/^\uFEFF/, '');
+  const first = text.split(/\r?\n/).find(line => line.trim() && !/^\s*"?#/.test(line)) || '';
+  const delimiter = first.includes('\t') ? '\t' : first.includes(';') ? ';' : ',';
+  const rows = []; let row = [], cell = '', quoted = false, closed = false;
+  const pushCell = () => { row.push(cell); cell = ''; closed = false; };
+  const pushRow = () => { pushCell(); if (row.some(value => value.trim())) rows.push(row); row = []; };
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') { quoted = false; closed = true; }
+      else cell += ch;
+    } else if (ch === '"') {
+      if (cell.trim() || closed) throw Error('Unexpected quote in CSV.');
+      cell = ''; quoted = true;
+    } else if (ch === delimiter) pushCell();
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; pushRow(); }
+    else { if (closed && ch.trim()) throw Error('Unexpected text after a quoted CSV value.'); if (!closed) cell += ch; }
+  }
+  if (quoted) throw Error('CSV contains an unclosed quoted value.');
+  if (cell || row.length || closed) pushRow();
+  return rows;
+}
+function chartAxis(values,intervals=5){
+ let min=0,max=0;for(const v of values){if(Number.isFinite(v)){min=Math.min(min,v);max=Math.max(max,v);}}
+ if(min===max)max=1;
+ const span=max-min,pad=span*.04;
+ if(min<0)min-=pad;if(max>0)max+=pad;
+ const raw=(max-min)/intervals,power=10**Math.floor(Math.log10(raw));
+ const step=([1,2,2.5,5,10].find(n=>n*power>=raw)||10)*power;
+ const low=Math.floor(min/step),high=Math.ceil(max/step);
+ const ticks=Array.from({length:high-low+1},(_,i)=>Number(((low+i)*step).toPrecision(12)));
+ return {min:ticks[0],max:ticks.at(-1),step,ticks};
+}
+function axisLabel(value,step){
+ if(value===0)return '0';
+ if(Math.abs(value)>=1e7||Math.abs(step)<1e-5)return Number(value.toPrecision(4)).toString();
+ const decimals=Math.min(8,Math.max(0,-Math.floor(Math.log10(step)))+(String(step/10**Math.floor(Math.log10(step))).startsWith('2.5')?1:0));
+ return value.toFixed(decimals).replace(/(\.\d*?[1-9])0+$|\.0+$/, '$1');
+}
+function chartDisplayPoints(points,buckets=600){
+ if(points.length<=buckets)return points;
+ const selected=new Set([0,points.length-1]),step=Math.ceil(points.length/buckets);
+ for(let i=0;i<points.length;i+=step){let lo=i,hi=i;const end=Math.min(i+step,points.length);
+  for(let j=i+1;j<end;j++){if(points[j].y<points[lo].y)lo=j;if(points[j].y>points[hi].y)hi=j;}
+  selected.add(i);selected.add(lo);selected.add(hi);selected.add(end-1);
+ }
+ return [...selected].sort((a,b)=>a-b).map(i=>points[i]);
+}
+const el = id => document.getElementById(id);
+const fields = {
+  time_s: 'Time (s)', force_n: 'Force (N)', displacement_mm: 'Travel (mm)',
+  stress_mpa: 'Stress (MPa)', strain_percent: 'Strain (%)', frame_id: 'Frame',
+  adc_counts: 'ADC counts', dro_counts: 'DRO counts', dro_mm: 'DRO (mm)',
+  left_pulses: 'Left pulses', right_pulses: 'Right pulses'
+};
+const required = ['time_s', 'force_n', 'displacement_mm'];
+let test, selected = 0, raw = false;
+const plots = new Map();
+
+function decode(text) {
+  let settings = {}, kind = '', header;
+  const samples = [], metadata = [];
+  for (const row of parseCsv(text)) {
+    const key = row[0].trim();
+    if (key.startsWith('#')) {
+      if (key === '# settings') {
+        settings = JSON.parse(row[1]);
+        if (!settings || typeof settings !== 'object' || Array.isArray(settings)) throw Error('Invalid test settings.');
+      }
+      if (key !== '# settings') metadata.push([key.slice(1).trim(),row.slice(1).join(', ')]);
+      if (key === '# data_kind') kind = row[1];
+      continue;
+    }
+    if (!header) {
+      header = row.map(s => s.trim().toLowerCase());
+      if (required.some(k => !header.includes(k))) throw Error('Expected time_s, force_n and displacement_mm columns.');
+      if (new Set(header).size !== header.length) throw Error('Duplicate column names.');
+      continue;
+    }
+    const sample = Object.create(null);
+    if (row.length !== header.length) throw Error('Incomplete measurement row ' + (samples.length + 1));
+    header.forEach((key, i) => {
+      if (!Object.hasOwn(fields, key)) { sample[key]=row[i]; return; }
+      const cell = row[i].trim();
+      const value = cell ? Number(cell) : null;
+      if (value === null ? required.includes(key) : !Number.isFinite(value)) throw Error('Invalid ' + key + ' in measurement ' + (samples.length + 1));
+      sample[key] = value;
+    });
+    if (samples.length >= 200000) throw Error('Maximum file size is 200,000 measurements.');
+    if (sample.time_s < 0 || (samples.length && sample.time_s < samples.at(-1).time_s)) throw Error('Timestamps must be nonnegative and ordered.');
+    samples.push(sample);
+  }
+  if (!samples.length) throw Error('No measurements found.');
+  return {settings, kind, samples, header, metadata};
+}
+
+function fmt(value, digits = 3) {
+  return value == null ? '—' : Number(value.toFixed(digits)).toLocaleString(undefined, {maximumFractionDigits: digits});
+}
+
+function draw(id, xKey, yKey) {
+  const svg = el(id), width = svg.getBoundingClientRect().width;
+  if (!width) return;
+  const points = test.samples.map((s, i) => ({x:s[xKey], y:s[yKey], i}));
+  const valid = points.filter(p => p.x != null && p.y != null);
+  const xa = chartAxis(valid.map(p => p.x)), ya = chartAxis(valid.map(p => p.y));
+  const x = v => 55 + (v-xa.min)/(xa.max-xa.min)*(width-70);
+  const y = v => 206 - (v-ya.min)/(ya.max-ya.min)*195;
+  const grid = ya.ticks.map(v => `<line x1="55" x2="${width-15}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="50" y="${y(v)+4}" text-anchor="end">${axisLabel(v,ya.step)}</text>`).join('');
+  const ticks = xa.ticks.map(v => `<text x="${x(v)}" y="229" text-anchor="middle">${axisLabel(v,xa.step)}</text>`).join('');
+  const coords = valid.map(p => ({x:x(p.x), y:y(p.y), i:p.i}));
+  plots.set(id, coords);
+  const path = chartDisplayPoints(coords).map((p,i) => (i?'L':'M') + p.x.toFixed(2)+' '+p.y.toFixed(2)).join(' ');
+  svg.innerHTML = grid + ticks + `<path d="${path}" fill="none" stroke="var(--teal)" stroke-width="2"/><circle r="5" fill="var(--teal)" visibility="hidden"/>`;
+}
+
+function inspect(index) {
+  selected = index;
+  const row = test.samples[index];
+  el('sample').value = index;
+  el('point-label').textContent = 'Sample ' + (index+1) + ' / ' + test.samples.length;
+  el('point-data').textContent = [fmt(row.time_s,4)+' s', fmt(row.force_n)+' N', fmt(row.displacement_mm)+' mm', 'Frame '+fmt(row.frame_id)].join(' · ');
+  for (const [id, coords] of plots) {
+    const p = coords[index]?.i === index ? coords[index] : coords.find(p => p.i === index);
+    const dot = el(id).querySelector('circle');
+    dot.setAttribute('visibility', p ? 'visible' : 'hidden');
+    if (p) { dot.setAttribute('cx',p.x); dot.setAttribute('cy',p.y); }
+  }
+  const keys = (raw ? ['time_s','adc_counts','dro_counts','dro_mm','left_pulses','right_pulses','frame_id'] :
+    [...required,'stress_mpa','strain_percent','frame_id']).filter(k => test.header.includes(k));
+  if (!raw) keys.push(...test.header.filter(k=>!Object.hasOwn(fields,k)));
+  const columnNames=keys.map(k=>Object.hasOwn(fields,k)?fields[k]:k);
+  const makeRow=(cells,tag,active=false)=>{
+    const tr=document.createElement('tr');
+    if (active) tr.className='selected';
+    for (const value of cells) {
+      const cell=document.createElement(tag);
+      cell.textContent=value??'—'; tr.append(cell);
+    }
+    return tr;
+  };
+  el('columns').replaceChildren(makeRow(columnNames,'th'));
+  const start=Math.max(0,Math.min(index-3,test.samples.length-7));
+  el('records').replaceChildren(...test.samples.slice(start,start+7).map((r,i)=>
+    makeRow(keys.map(k=>r[k]),'td',start+i===index)));
+
+}
+
+function redraw() {
+  if (!test) return;
+  draw('force-chart','displacement_mm','force_n');
+  draw('stress-chart','strain_percent','stress_mpa');
+  inspect(selected);
+}
+
+const methods = {
+  tensile: ['Tensile','Tensile','Gauge length','ISO 527-2:2025'],
+  compression: ['Compression','Compressive','Initial height','ISO 604:2002'],
+  bend: ['3-point bend','Flexural','Support span','ISO 178:2019']
+};
+const positive = n => Number.isFinite(n) && n > 0;
+const withUnit = (n,unit) => Number.isFinite(n) ? fmt(n,5)+' '+unit : null;
+function sectionArea(s) {
+  if (s.shape === 'rectangle' && positive(s.width) && positive(s.thickness)) return s.width*s.thickness;
+  if (s.shape === 'cylinder' && positive(s.diameter)) return Math.PI*s.diameter**2/4;
+  return null;
+}
+
+// Match controller readings() for any missing derived values. Saved values take priority.
+function completeMeasurements(test) {
+  const s=test.settings;
+  if (!Object.hasOwn(methods,s.type)) return;
+  const area=sectionArea(s), length=positive(s.length) ? s.length : null;
+  let stressFactor=area ? 1/area : null;
+  let strainFactor=length ? 100/length : null;
+  if (s.type==='bend') {
+    const depth=s.shape==='cylinder'?s.diameter:s.shape==='rectangle'?s.thickness:null;
+    stressFactor=length && area ? (s.shape==='cylinder'?8*length/(Math.PI*depth**3):3*length/(2*s.width*depth**2)) : null;
+    strainFactor=length && positive(depth) ? 600*depth/length**2 : null;
+  }
+  const derived=new Set();
+  for (const r of test.samples) {
+    for (const [key,factor,reading] of [['stress_mpa',stressFactor,r.force_n],['strain_percent',strainFactor,r.displacement_mm]]) {
+      if (r[key]==null && factor!=null && Number.isFinite(reading*factor)) {
+        r[key]=reading*factor;
+        derived.add(key);
+      }
+    }
+  }
+  for (const k of derived) if (!test.header.includes(k)) test.header.push(k);
+  return [...derived].map(k=>fields[k]).join(', ');
+}
+
+function displayValue(v) {
+  if (v == null || v==='') return 'Not recorded';
+  return typeof v==='object' ? JSON.stringify(v) : String(v);
+}
+function info(id,rows) {
+  const list=el(id);
+  list.replaceChildren();
+  for (const [k,v] of rows) {
+    const div=document.createElement('div'), dt=document.createElement('dt'), dd=document.createElement('dd');
+    dt.textContent=k; dd.textContent=displayValue(v); div.append(dt,dd); list.append(div);
+  }
+}
+function configuration(name,s,m) {
+  const method=[['Test type',m?.[0] ?? s.type],['Standard / procedure',s.standardName || (s.standard==='iso'?m?.[3]:s.standard==='none'?'Custom test':s.standard)]];
+  const machine=[['Travel speed',withUnit(s.standard==='none'?s.speed:s.standardSpeed??s.speed,'mm/min')],
+    ['Requested sampling rate',withUnit(s.sampleRate,'Hz')],['Displacement source',({dro:'DRO',pulses:'Motor pulses'})[s.positionSource] ?? s.positionSource],
+    ['Cameras',s.camerasEnabled==null?null:s.camerasEnabled?'Enabled':'Disabled']];
+  if (s.camerasEnabled || s.capture!=null) machine.push(['Capture interval setting',withUnit(s.capture,'s')]);
+  method.push(['Endpoint source',s.targetSource]);
+  const target=s.targetSource==='preset' ? (s.standardStrain!=null && positive(s.length)?s.length*s.standardStrain/100:s.standardDisplacement) : s.targetDisplacement;
+  method.push(['Target travel',withUnit(target,'mm')]);
+  if (s.standardStrain!=null) method.push(['Preset strain',withUnit(s.standardStrain,'%')]);
+  const specimen=[['Specimen ID',s.specimen],['Cross-section',({rectangle:'Rectangular',cylinder:'Circular'})[s.shape] ?? s.shape]];
+  if (s.shape==='cylinder') specimen.push(['Diameter',withUnit(s.diameter,'mm')]);
+  if (s.shape==='rectangle') specimen.push(['Width',withUnit(s.width,'mm')],[s.type==='bend'?'Bending depth':'Thickness',withUnit(s.thickness,'mm')]);
+  specimen.push([m?.[2]??'Reference length',withUnit(s.length,'mm')],['Original area',withUnit(sectionArea(s),'mm²')]);
+  info('method-info',method); info('machine-info',machine); info('specimen-info',specimen);
+  // The configuration cards already describe these settings and their active presets.
+  const covered = new Set(['type','standard','standardName','speed','standardSpeed','sampleRate',
+    'positionSource','camerasEnabled','capture','targetSource','targetDisplacement','standardStrain',
+    'standardDisplacement','specimen','shape','diameter','width','thickness','length']);
+  const extras = [];
+  extras.push(['File',name]);
+  const sourceDescription = {dro:'DRO travel estimate',pulses:'Motor pulse travel estimate'}[s.positionSource];
+  for (const [key,value] of [...test.metadata,...Object.entries(s)]) {
+    if (covered.has(key) || value == null || value === '') continue;
+    if (key === 'data_kind' && ['simulated','measured'].includes(value)) continue;
+    if (key === 'strain_source' && value === sourceDescription) continue;
+    extras.push([key === 'material-test-console' ? 'CSV format version' : key,value]);
+  }
+  info('extra-info',extras);
+}
+
+function show(name) {
+  const {settings:s, samples} = test;
+  selected = 0;
+  el('review').hidden = false;
+  el('source').textContent = test.kind === 'simulated' ? 'Saved simulation' : 'Saved test';
+  el('title').textContent = s.specimen || name;
+  const m=Object.hasOwn(methods,s.type)?methods[s.type]:null;
+  const derived=completeMeasurements(test);
+  configuration(name,s,m);
+  const bending=s.type==='bend', label=m?.[1]??'Engineering';
+  el('results-title').textContent=(m?.[0]??'Test')+' results';
+  el('force-title').textContent=bending?'Load–deflection':'Force–displacement';
+  el('travel-axis').textContent=bending?'Estimated deflection from travel (mm)':'Crosshead displacement (mm)';
+  el('stress-axis').textContent=label+' stress (MPa)';
+  el('strain-axis').textContent='Estimated '+label.toLowerCase()+' strain (%)';
+  const peak = samples.reduce((a,b)=>Math.abs(b.force_n)>Math.abs(a.force_n)?b:a);
+  const metrics = [[m?'Peak '+(bending?'bending':label.toLowerCase())+' load':'Peak force',fmt(Math.abs(peak.force_n))+' N'],[bending?'Deflection at peak load':'Travel at peak load',fmt(peak.displacement_mm)+' mm'],
+    ['Recorded duration',fmt(samples.at(-1).time_s-samples[0].time_s,4)+' s'],['Samples',samples.length.toLocaleString()]];
+  for (const [key,metricLabel,unit] of [['stress_mpa','Peak '+label.toLowerCase()+' stress','MPa'],['strain_percent','Maximum '+label.toLowerCase()+' strain','%']]) {
+    const maximum = samples.reduce((m,r) => r[key] == null ? m : Math.max(m ?? 0, Math.abs(r[key])), null);
+    if (maximum !== null) metrics.push([metricLabel,fmt(maximum)+' '+unit]);
+  }
+  const maxTravel=samples.reduce((maximum,r)=>Math.max(maximum,Math.abs(r.displacement_mm)),0);
+  metrics.push([bending?'Maximum deflection':'Maximum travel',fmt(maxTravel)+' mm']);
+  el('metrics').innerHTML = metrics.map(([k,v])=>'<div><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
+  el('stress-title').textContent = label+' stress–strain';
+  const hasStress = samples.some(r=>r.stress_mpa != null && r.strain_percent != null);
+  el('stress-chart').closest('section').hidden = !hasStress;
+  el('feedback').textContent = hasStress ? (derived?'Missing engineering values calculated from recorded geometry: '+derived+'.':'') : 'Stress and strain were not recorded together in this file.';
+  el('sample').max = samples.length-1;
+  el('raw').disabled = !test.header.some(k=>['adc_counts','dro_counts','dro_mm','left_pulses','right_pulses'].includes(k));
+  raw = false;
+  el('raw').setAttribute('aria-pressed','false');
+  el('processed').setAttribute('aria-pressed','true');
+  plots.clear();
+  redraw();
+}
+
+el('open').onclick = () => el('file').click();
+el('file').onchange = async () => {
+  const file = el('file').files[0];
+  if (!file) return;
+  el('open').disabled = true;
+  try {
+    if (file.size > 50*1024*1024) throw Error('Choose a CSV smaller than 50 MB.');
+    test = decode(await file.text());
+    show(file.name);
+  } catch (error) {
+    el('feedback').textContent = 'Could not open '+file.name+'. '+error.message;
+  } finally {
+    el('open').disabled = false;
+    el('file').value = '';
+  }
+};
+el('sample').oninput = e => inspect(Number(e.target.value));
+for (const id of ['raw','processed']) el(id).onclick = () => {
+  raw = id === 'raw';
+  el('raw').setAttribute('aria-pressed',String(raw));
+  el('processed').setAttribute('aria-pressed',String(!raw));
+  inspect(selected);
+};
+for (const id of ['force-chart','stress-chart']) {
+  const chart = el(id);
+  chart.onpointermove = chart.onpointerdown = e => {
+    const points = plots.get(id);
+    if (!points?.length) return;
+    const rect = chart.getBoundingClientRect();
+    const distance = p => (p.x-e.clientX+rect.left)**2+(p.y-e.clientY+rect.top)**2;
+    inspect(points.reduce((a,b)=>distance(b)<distance(a)?b:a).i);
+  };
+}
+// Draw the report figures in paper coordinates so their scale is independent of the screen.
+function reportFigure(title, xKey, yKey, xLabel, yLabel) {
+  const points = test.samples.filter(r => Number.isFinite(r[xKey]) && Number.isFinite(r[yKey]))
+    .map(r => ({x:r[xKey], y:r[yKey]}));
+  if (!points.length) return '';
+  const xa = chartAxis(points.map(p=>p.x),4), ya = chartAxis(points.map(p=>p.y),4);
+  const left=57, right=346, top=19, bottom=166;
+  const x = value => left+(right-left)*(value-xa.min)/(xa.max-xa.min);
+  const y = value => bottom-(bottom-top)*(value-ya.min)/(ya.max-ya.min);
+  const path = chartDisplayPoints(points).map((p,i)=>(i?'L':'M')+x(p.x).toFixed(2)+' '+y(p.y).toFixed(2)).join(' ');
+  const horizontal = ya.ticks.map(v=>`<path d="M${left} ${y(v)}H${right}" stroke="#d1d8d9"/><text x="${left-5}" y="${y(v)+4}" text-anchor="end">${axisLabel(v,ya.step)}</text>`).join('');
+  const ticks = xa.ticks.map(v=>`<text x="${x(v)}" y="${bottom+15}" text-anchor="middle">${axisLabel(v,xa.step)}</text>`).join('');
+  const mark = points.length===1 ? `<circle cx="${x(points[0].x)}" cy="${y(points[0].y)}" r="2.5"/>` : '';
+  return `<figure><h3>${reportText(title)}</h3><svg viewBox="0 0 375 207" role="img" aria-label="${reportText(title)}"><text x="${left}" y="10">${reportText(yLabel)}</text>${horizontal}${ticks}<path d="${path}" fill="none" stroke="#16575a" stroke-width="2"/>${mark}<text x="201" y="202" text-anchor="middle">${reportText(xLabel)}</text></svg></figure>`;
+}
+function reportText(value) {
+  return String(value).replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function buildPrintDocument() {
+  const title = el('title').textContent, text = reportText;
+  const rows = id => [...el(id).children].map(row=>
+    '<tr><th>'+text(row.children[0].textContent)+'</th><td>'+text(row.children[1].textContent)+'</td></tr>').join('');
+  const section = (heading,id) => '<section><h2>'+text(heading)+'</h2><table>'+rows(id)+'</table></section>';
+  const figures = reportFigure(el('force-title').textContent,'displacement_mm','force_n',el('travel-axis').textContent,'Force (N)')+
+    reportFigure(el('stress-title').textContent,'strain_percent','stress_mpa',el('strain-axis').textContent,el('stress-axis').textContent);
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><title>${text(title)} — OpenUTM test report</title>
+<style>
+@page{size:A4 portrait;margin:14mm}
+*{box-sizing:border-box}body{margin:0;color:#182929;background:white;font:10pt/1.32 Arial,sans-serif}
+main{max-width:182mm;margin:auto}header{border-bottom:2pt solid #234e50;padding-bottom:3mm}
+header p{margin:0;color:#34595a;font-weight:bold}h1{margin:1mm 0;font-size:19pt;overflow-wrap:anywhere}
+h2{font-size:11pt;margin:4mm 0 1mm;color:#234e50;break-after:avoid}h3{font-size:10pt;margin:0 0 1mm}
+table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{padding:.8mm 1mm;border-bottom:.5pt solid #d1d8d9;overflow-wrap:anywhere;vertical-align:top;text-align:left}
+th{font-weight:normal;color:#344746}td{font-weight:600}tr,figure{break-inside:avoid}
+.pair{display:table;width:100%;table-layout:fixed}.half,figure{display:table-cell;width:50%;vertical-align:top}
+.half:first-child,figure:first-child{padding-right:3mm}.half+.half,figure+figure{padding-left:3mm}
+figure{margin:0}figure:only-child{width:100%}svg{width:100%;height:auto;display:block;max-height:55mm}svg text{font:11px Arial,sans-serif;fill:#202d2e}
+.charts{break-inside:avoid}small{font-size:9pt;color:#344746}.tools{margin:12px auto;max-width:182mm}
+button{padding:8px 12px;cursor:pointer}@media screen{body{padding:16px}}@media print{.tools{display:none}}
+</style><div class="tools"><button type="button" onclick="window.print()">Print / save PDF</button></div>
+<main><header><p>OpenUTM · Material test report</p><h1>${text(title)}</h1><small>${text(el('source').textContent)}</small></header>
+<div class="pair"><div class="half">${section('Test method','method-info')}${section('Specimen info','specimen-info')}</div>
+<div class="half">${section('Machine settings','machine-info')}${section(el('results-title').textContent,'metrics')}</div></div>
+<section class="charts"><h2>Test curves</h2><div class="pair">${figures}</div></section>
+${section('Export details','extra-info')}</main></html>`;
+}
+function exportPdf() {
+  const report = window.open('','_blank');
+  if (!report) {
+    el('feedback').textContent='Allow pop-ups for the viewer to open the PDF report.';
+    return;
+  }
+  report.opener=null;
+  report.document.open();
+  report.document.write(buildPrintDocument());
+  report.document.close();
+  report.focus();
+  report.requestAnimationFrame(()=>report.requestAnimationFrame(()=>report.print()));
+}
+
+el('print').onclick = exportPdf;
+new ResizeObserver(redraw).observe(el('force-chart'));
+
+// Show the review layout on first open with clearly identified simulated data.
+test = decode("# data_kind,simulated\n# settings,\"{\"\"type\"\":\"\"compression\"\",\"\"shape\"\":\"\"rectangle\"\",\"\"width\"\":10,\"\"thickness\"\":4,\"\"length\"\":50,\"\"specimen\"\":\"\"Demo compression test\"\",\"\"standard\"\":\"\"none\"\",\"\"speed\"\":12,\"\"sampleRate\"\":1,\"\"camerasEnabled\"\":false,\"\"positionSource\"\":\"\"dro\"\",\"\"targetSource\"\":\"\"manual\"\",\"\"targetDisplacement\"\":0.8}\"\ntime_s,force_n,displacement_mm,stress_mpa,strain_percent\n0,0,0,0,0\n1,10,0.2,0.25,0.4\n2,21,0.4,0.525,0.8\n3,32,0.6,0.8,1.2\n4,25,0.8,0.625,1.6\n");
+show('Demo compression test');
+el('feedback').textContent = 'Previewing simulated measurements. Choose Import test to review your own run.';
+
+</script>
+</body>
+</html>
