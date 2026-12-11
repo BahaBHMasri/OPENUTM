@@ -5,12 +5,14 @@ A student-built universal testing machine for polymers and selected composites. 
 ## Start here
 
 - [Bench operation guide](docs/operation.md) — check live readings, record a bench run and export the data.
+- [Results viewer](results-viewer/README.md) — open a saved test CSV, inspect the curves and export a PDF report.
 - [PCB serviceability plan](hardware/modules.md) — proposed replaceable modules and their interfaces.
 
 ## Source layout
 
 | Folder | Purpose |
 | --- | --- |
+| results-viewer | Standalone results viewer, editable web files and optional Docker Compose deployment |
 | firmware/controller | ESP32-S3 controller, sensor acquisition, test logging and browser console |
 | firmware/controller/web | Editable HTML, CSS and JavaScript for the console |
 | firmware/nano_motor | Arduino Nano motor pulse generation and serial link |
