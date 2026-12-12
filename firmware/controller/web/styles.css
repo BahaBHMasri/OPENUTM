@@ -116,12 +116,12 @@ html, body { margin: 0; padding: 0; }
 #lab-v2 main{max-width:1920px;padding:24px 28px 32px}
 #lab-v2 .heading{margin-bottom:22px}
 #lab-v2 .layout{grid-template-columns:260px minmax(0,1fr);gap:22px}
-#lab-v2 .work{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto auto auto;gap:18px;align-items:start}
+#lab-v2 .work{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto auto;align-content:start;gap:18px;align-items:start}
 #lab-v2 .test-toolbar{grid-column:1/-1;grid-row:1;margin:0;padding:16px 18px;background:var(--soft);border-color:#4d524b}
 #lab-v2 .test-toolbar .metrics{max-width:none}
 #lab-v2 #graphs{grid-column:1;grid-row:2;grid-template-columns:1fr;gap:16px;min-width:0}
-#lab-v2 .work>.right-rail{grid-column:2;grid-row:2/4!important;gap:16px}
-#lab-v2 .lower{grid-column:1;grid-row:3}
+#lab-v2 .work>.right-rail{grid-column:2;grid-row:2!important;gap:16px}
+#lab-v2 .measurements{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:16px;min-width:0}
 #lab-v2 .setup-sidebar{gap:12px}
 #lab-v2 .setup-tabs{padding:5px;background:#223330;border-color:#4d524b}
 #lab-v2 .setup-tabs button[aria-pressed=true]{background:#65060e;color:#c7c2ba}
@@ -142,7 +142,7 @@ html, body { margin: 0; padding: 0; }
 @media(max-width:1199px){
  #lab-v2 .layout{grid-template-columns:235px minmax(0,1fr);gap:16px}
  #lab-v2 .work{grid-template-columns:minmax(0,1fr)}
- #lab-v2 .work>.right-rail{grid-column:1;grid-row:4!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #lab-v2 .work>.right-rail{grid-column:1;grid-row:3!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  #lab-v2 .test-toolbar{grid-template-columns:1fr;gap:14px}
  #lab-v2 .test-toolbar .run-controls{grid-column:1;justify-self:end}
  #lab-v2 .test-toolbar .metrics>div{padding:0 10px}
@@ -174,7 +174,7 @@ html, body { margin: 0; padding: 0; }
 /* Camera states belong beside each camera; run state belongs beside its controls. */
 #lab-v2 .camera-line{margin-top:16px}
 #lab-v2 #camera-state{display:flex;flex-direction:column;gap:16px;white-space:normal}
-#lab-v2 .camera-status-row{display:flex;align-items:center;gap:12px}
+#lab-v2 .camera-status-row{align-items:baseline}
 #lab-v2 .camera-status-row>div{min-width:0;display:flex;flex-direction:column;gap:3px}
 #lab-v2 .test-toolbar .run-controls{display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:200px}
 #lab-v2 #phase{display:flex;align-items:center;justify-content:center;gap:9px;font-size:13px;font-weight:600;letter-spacing:.2px;white-space:normal;text-align:center;padding:10px 14px;border:1px solid #4d524b;border-radius:8px;background:#223330;color:#c7c2ba}
@@ -207,7 +207,7 @@ body{background:#081919;color:#c7c2ba}
 #lab-v2 #run-error{font-size:12px;max-width:26ch}
 #lab-v2 :is(#run-error,#capture-note,#download-note):empty{display:none}
 #lab-v2 .test-toolbar #current-force{font-size:clamp(14px,1.35vw,22px);white-space:normal}
-@media(min-width:561px) and (max-width:1199px){#lab-v2 .work>.right-rail .devices{grid-column:2}}
+
 
 /* One lamp shape across device, camera and controller status. */
 #lab-v2 .camera-light,#lab-v2 #phase::before{
@@ -219,3 +219,57 @@ body{background:#081919;color:#c7c2ba}
 #lab-v2 #phase:is([data-status=ready],[data-status=running],[data-status=preparing],[data-status=complete])::before{background:#48ed78}
 #lab-v2 .camera-light[data-status=offline],
 #lab-v2 #phase:is([data-status=offline],[data-status=error],[data-status=unavailable])::before{background:#ce1a1e}
+
+/* Shared instrument mark and typography for the station and project credits. */
+#lab-v2 .ui-icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#lab-v2 .station-header, #lab-v2 .project-footer { background: var(--soft); }
+#lab-v2 .station-header { padding: 14px clamp(16px, 2vw, 32px); }
+#lab-v2 .station-header .brand { gap: 14px; }
+#lab-v2 .brand .ui-icon { width: 32px; height: 38px; color: #e6dfd2; }
+.station-label, .project-people dt { font: 600 12px/1.4 ui-monospace, monospace; letter-spacing: .08em; }
+#lab-v2 .station-header h1 { margin: 2px 0 0; font-size: clamp(20px, 2vw, 26px); line-height: 1.2; letter-spacing: -.025em; color: #f1eadf; }
+.file-tools { min-width: 0; display: grid; align-content: start; gap: 16px; }
+.developer-options a { color: inherit; text-underline-offset: 3px; }
+.dev-calibrate { display: flex; justify-content: space-between; padding: 9px 12px; margin: 14px 0 8px; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; text-decoration: none; }
+.dev-row { display: flex; align-items: baseline; gap: 12px; padding: 7px 0; font-size: 13px; }
+.dev-row span { margin-right: auto; }
+#lab-v2 .project-footer {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 18px 32px;
+  padding: 24px clamp(16px, 2vw, 32px);
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+.project-credit {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #475651;
+}
+#lab-v2 .project-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  color: #f1eadf;
+  font: 750 clamp(25px, 2vw, 34px)/1 system-ui,sans-serif;
+  letter-spacing: -.045em;
+}
+.project-wordmark svg { align-self: center; width: 1em; height: 1em; margin-right: 10px; }
+.project-wordmark span { font-weight: 450; }
+.project-credit .university, .project-links a { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.project-credit .university { padding-left: 18px; border-left: 1px solid #61706b; }
+.project-people { display: flex; flex-wrap: wrap; gap: 14px 36px; margin: 0; }
+.project-people dt { color: var(--sub); font: 500 12px/1.3 system-ui,sans-serif; letter-spacing: normal; }
+.project-people dd { margin: 4px 0 0; color: #e4dfd6; }
+.project-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.project-links a { color: inherit; padding: 6px 0; text-underline-offset: 4px; }
+.project-links a:hover, .developer-options a:hover { color: white; }
+.project-links a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.controller-link { display: inline-flex; gap: 8px; align-items: center; margin-inline-start: auto; font-size: 13px; }
+@media (max-width: 600px) {
+  #lab-v2 .project-footer { grid-template-columns: 1fr; }
+  .project-credit { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .project-credit .university { padding: 0; border: 0; }
+}

@@ -13,6 +13,9 @@ struct Reading {
   float mm() const { return (frame.a+frame.b)/(2.0f*STEPS_PER_MM); }
 };
 Reading latest;
+uint8_t panelMask=0;
+uint32_t panelReceived=0;
+bool panelSeen=false;
 uint32_t leaseId=0, expected=0;
 bool fault=false;
 int32_t target=0,rate=0;
@@ -34,7 +37,14 @@ void task(void*) {
   for (;;) {
     Frame f;
     while (port.available()) {
-      if (!parser.push(port.read(),f) || f.type!=wiremotion::STATUS || f.phase>LINK_LOST) continue;
+      if (!parser.push(port.read(),f)) continue;
+      if (f.type==PANEL_INPUTS) {
+        portENTER_CRITICAL(&lock);
+        panelMask=uint8_t(f.a); panelReceived=millis(); panelSeen=true;
+        portEXIT_CRITICAL(&lock);
+        continue;
+      }
+      if (f.type!=wiremotion::STATUS || f.phase>LINK_LOST) continue;
       portENTER_CRITICAL(&lock);
       latest={f,millis(),true};
       portEXIT_CRITICAL(&lock);
@@ -103,6 +113,11 @@ String json() {
   Reading r=read();
   bool valid=r.fresh() && (!expected || r.frame.id==expected);
   String out=String("{\"online\":")+(r.fresh()?"true":"false")+",\"mm\":"+(valid?String(r.mm(),5):String("null"));
+  portENTER_CRITICAL(&lock);
+  int inputs=(panelSeen && millis()-panelReceived<250 && r.fresh())?panelMask:-1;
+  portEXIT_CRITICAL(&lock);
+  out+=",\"inputs\":";
+  out+=(inputs>=0?String(inputs):String("null"));
   return out+",\"left\":"+String(r.frame.a)+",\"right\":"+String(r.frame.b)+",\"stamp_ms\":"+String(r.frame.stamp)+"}";
 }
 }

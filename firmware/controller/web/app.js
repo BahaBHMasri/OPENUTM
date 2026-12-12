@@ -6,19 +6,26 @@ let hardware=null,online=false,polling=false,commandPending=false;
 
 const work=root.querySelector('.work');
 const rail=document.createElement('aside');rail.className='right-rail';
-rail.innerHTML='<section class="panel"><div class="section-head"><h3>Camera & storage</h3></div><div class="camera-line"><div><div id="camera-state" aria-live="polite"></div></div></div><div class="summary-row"><span>Test images</span><strong id="camera-frames"></strong></div><div class="summary-row"><span>Latest capture</span><strong id="camera-last"></strong></div></section>';
 work.prepend(root.querySelector('.test-toolbar'));
 root.querySelector('.run-controls').prepend(el('phase'));
-work.append(rail);rail.append(root.querySelector('.downloads'));
+work.append(rail);
 const devices=document.createElement('section');
 devices.className='panel devices';
-devices.innerHTML='<h3>Hardware</h3>'+['Nano','DRO','Load cell'].map((name,i)=>
+devices.innerHTML='<h3>Hardware</h3>'+['Motors','DRO','Load cell'].map((name,i)=>
  '<div class="device-row"><span>'+name+'</span><span class="device-state"><i class="camera-light" id="device-light-'+i+'"></i><span id="device-text-'+i+'">—</span></span></div>').join('');
-rail.append(devices);
-const lower=document.createElement('section');lower.className='lower';work.append(lower);
+devices.insertAdjacentHTML('beforeend',
+ '<div id="camera-state" aria-live="polite"></div>'+
+ '<div><div class="summary-row"><span>Test images</span><strong id="camera-frames"></strong></div>'+
+ '<div class="summary-row"><span>Latest capture</span><strong id="camera-last"></strong></div></div>');
+const fileTools=document.createElement('div');fileTools.className='file-tools';
+fileTools.append(root.querySelector('.downloads'),root.querySelector('.developer-options'));
+rail.append(devices,fileTools);
+const measurements=document.createElement('div');measurements.className='measurements';
+work.insertBefore(measurements,rail);
+const lower=document.createElement('section');lower.className='lower';
+measurements.append(el('graphs'),lower);
 const nav=root.querySelector('nav');el('tab-graphs').remove();el('tab-data').textContent='Measurement records';el('tab-results').textContent='Detailed results';lower.append(nav,el('data'),el('results'));
 const current=document.createElement('div');current.innerHTML='<span>Live force</span><strong id="current-force">—</strong>';root.querySelector('.metrics').prepend(current);
-const loadCellLink=document.createElement('a');loadCellLink.href='/loadcell';loadCellLink.className='calibrate-button';loadCellLink.textContent='Calibrate';current.append(loadCellLink);
 const duration=document.createElement('div');duration.innerHTML='<span>Elapsed time</span><strong id="duration">00:00</strong>';root.querySelector('.metrics').append(duration);
 
 
@@ -112,6 +119,29 @@ function parseCsv(text) {
   if (cell || row.length || closed) pushRow();
   return rows;
 }
+function csvSettings(settings) {
+  const keys = ['type','shape','width','thickness','diameter','length','speed','capture','standard','specimen','standardName','standardSpeed','sampleRate','camerasEnabled','targetDisplacement','targetSource','positionSource','standardDisplacement','standardStrain'];
+  return Object.fromEntries(keys.map(key => [key, settings[key]]));
+}
+function validateCsvSettings(settings) {
+  if (!settings || typeof settings !== 'object' || Array.isArray(settings)) throw Error('Invalid specimen settings.');
+  if (!['tensile', 'bend', 'compression'].includes(settings.type) || !['rectangle', 'cylinder'].includes(settings.shape)) throw Error('Unsupported test type or specimen shape in CSV.');
+  for (const k of ['width','thickness','diameter','length','speed','capture']) {
+    if (!Number.isFinite(settings[k]) || settings[k] <= 0 || settings[k] > 1000) throw Error('Invalid '+k+' in CSV settings.');
+  }
+  if (settings.capture < .01 || settings.capture > 30 || !(typeof settings.standard==='string'&&settings.standard.length<=100)) throw Error('Invalid capture interval or standard in CSV settings.');
+  if (typeof settings.specimen !== 'string' || settings.specimen.length > 30) throw Error('Invalid specimen ID in CSV settings.');
+  for(const key of ['targetDisplacement','standardDisplacement'])if(settings[key]!=null&&(!Number.isFinite(settings[key])||settings[key]<.001||settings[key]>1000))throw Error('Invalid displacement target in CSV.');
+  if(settings.standardStrain!=null&&(!Number.isFinite(settings.standardStrain)||settings.standardStrain<.001||settings.standardStrain>1000||settings.type==='bend'||(settings.type==='compression'&&settings.standardStrain>=100)))throw Error('Invalid strain target in CSV.');
+  if(settings.standardStrain!=null&&settings.standardDisplacement!=null)throw Error('CSV preset has conflicting endpoint definitions.');
+  if(settings.targetSource!==undefined&&!['manual','preset'].includes(settings.targetSource))throw Error('Invalid displacement target source.');
+  if(settings.targetSource==='preset'&&settings.standardDisplacement==null&&settings.standardStrain==null)throw Error('Preset displacement is missing.');
+  if(settings.sampleRate!==undefined&&settings.sampleRate!==null&&(!Number.isInteger(settings.sampleRate)||settings.sampleRate<1||settings.sampleRate>1000))throw Error('Invalid sampling rate in CSV settings.');
+  if(settings.camerasEnabled!==undefined&&typeof settings.camerasEnabled!=='boolean')throw Error('Invalid camera setting in CSV.');
+  if(settings.standardSpeed!==undefined&&settings.standardSpeed!==null&&(!Number.isFinite(settings.standardSpeed)||settings.standardSpeed<=0||settings.standardSpeed>1000))throw Error('Invalid preset speed in CSV.');
+  if(settings.standardName!==undefined&&(typeof settings.standardName!=='string'||settings.standardName.length>80))throw Error('Invalid preset name in CSV.');
+  if(settings.standard!=='none'&&settings.standard!=='iso'&&(!settings.standardName||!settings.standardSpeed))throw Error('Custom standards need a name and speed in CSV metadata.');
+}
 function decodeTestCsv(text, current) {
   if (text.length > 50 * 1024 * 1024) throw Error('Choose a CSV smaller than 50 MB.');
   let settings = null, kind = 'imported', records = [];
@@ -125,27 +155,10 @@ function decodeTestCsv(text, current) {
   }
   const hasSettings = settings !== null;
   if (hasSettings) {
-    if (!settings || typeof settings !== 'object' || Array.isArray(settings)) throw Error('Invalid specimen settings.');
-    if (!['tensile', 'bend', 'compression'].includes(settings.type) || !['rectangle', 'cylinder'].includes(settings.shape)) throw Error('Unsupported test type or specimen shape in CSV.');
-    for (const k of ['width','thickness','diameter','length','speed','capture']) {
-      if (!Number.isFinite(settings[k]) || settings[k] <= 0 || settings[k] > 1000) throw Error('Invalid '+k+' in CSV settings.');
-    }
-    if (settings.capture < .01 || settings.capture > 30 || !(typeof settings.standard==='string'&&settings.standard.length<=100)) throw Error('Invalid capture interval or standard in CSV settings.');
-    if (typeof settings.specimen !== 'string' || settings.specimen.length > 30) throw Error('Invalid specimen ID in CSV settings.');
-    for(const key of ['targetDisplacement','standardDisplacement'])if(settings[key]!=null&&(!Number.isFinite(settings[key])||settings[key]<.001||settings[key]>1000))throw Error('Invalid displacement target in CSV.');
-    if(settings.standardStrain!=null&&(!Number.isFinite(settings.standardStrain)||settings.standardStrain<.001||settings.standardStrain>1000||settings.type==='bend'||(settings.type==='compression'&&settings.standardStrain>=100)))throw Error('Invalid strain target in CSV.');
-    if(settings.standardStrain!=null&&settings.standardDisplacement!=null)throw Error('CSV preset has conflicting endpoint definitions.');
-    if(settings.targetSource!==undefined&&!['manual','preset'].includes(settings.targetSource))throw Error('Invalid displacement target source.');
-    if(settings.targetSource==='preset'&&settings.standardDisplacement==null&&settings.standardStrain==null)throw Error('Preset displacement is missing.');
-    if(settings.sampleRate!==undefined&&settings.sampleRate!==null&&(!Number.isInteger(settings.sampleRate)||settings.sampleRate<1||settings.sampleRate>1000))throw Error('Invalid sampling rate in CSV settings.');
-    if(settings.camerasEnabled!==undefined&&typeof settings.camerasEnabled!=='boolean')throw Error('Invalid camera setting in CSV.');
-    if(settings.standardSpeed!==undefined&&settings.standardSpeed!==null&&(!Number.isFinite(settings.standardSpeed)||settings.standardSpeed<=0||settings.standardSpeed>1000))throw Error('Invalid preset speed in CSV.');
-    if(settings.standardName!==undefined&&(typeof settings.standardName!=='string'||settings.standardName.length>80))throw Error('Invalid preset name in CSV.');
-    if(settings.standard!=='none'&&settings.standard!=='iso'&&(!settings.standardName||!settings.standardSpeed))throw Error('Custom standards need a name and speed in CSV metadata.');
-
+    validateCsvSettings(settings);
   } else settings = current;
-  const config = Object.fromEntries(['type','shape','width','thickness','diameter','length','speed','capture','standard','specimen','standardName','standardSpeed','sampleRate','camerasEnabled','targetDisplacement','targetSource','positionSource','standardDisplacement','standardStrain'].map(k => [k, settings[k]]));
-  if (records.length < 3) throw Error('CSV needs a header and at least two measurement rows.');
+  const config = csvSettings(settings);
+  if (records.length < 2) throw Error('CSV needs a header and at least one measurement row.');
   if (records.length > 200001) throw Error('This local viewer supports up to 200,000 measurement rows per file.');
   const normalize = s => s.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
   const header = records.shift().map(normalize);
@@ -180,21 +193,32 @@ function decodeTestCsv(text, current) {
   config.standardStrain=hasSettings?(settings.standardStrain??null):(current.standardStrain??null);
   config.standardDisplacement=hasSettings?(settings.standardDisplacement??null):current.standardDisplacement;
   config.targetSource=hasSettings?(settings.targetSource??'manual'):current.targetSource;
-  return {rows, settings:config, hasSettings, kind};
+  const details={};
+  for (const key of ['Test ID','Run status','Skipped samples','Selected cameras','Procedure notes','Setup source']) {
+    if (hasSettings && settings[key]!=null) details[key]=settings[key];
+  }
+  return {rows, settings:config, hasSettings, kind, details};
 }
-function encodeTestCsv(rows, settings, kind) {
+function encodeTestCsv(rows, settings, kind, details = {}) {
   const cell = value => '"'+String(value ?? '').replaceAll('"','""')+'"';
-  const config = Object.fromEntries(['type','shape','width','thickness','diameter','length','speed','capture','standard','specimen','standardName','standardSpeed','sampleRate','camerasEnabled','targetDisplacement','targetSource','positionSource','standardDisplacement','standardStrain'].map(k => [k,settings[k]]));
+  const config = csvSettings(settings);
+  Object.assign(config, details);
   const lines = [ ['# material-test-console','1'], ['# data_kind',kind], ['# settings',JSON.stringify(config)], ['# strain_source',settings.positionSource==='pulses'?'Motor pulse travel estimate':'DRO travel estimate'], ['time_s','force_n','displacement_mm','frame_id','adc_counts','dro_counts','stress_mpa','strain_percent','dro_mm','left_pulses','right_pulses'] ];
   for (const p of rows) lines.push([p.time,p.f,p.d,p.frame,p.adc,p.dro,p.stress,p.strain,p.droMM,p.left,p.right]);
   return '\uFEFF'+lines.map(row => row.map(cell).join(',')).join('\r\n')+'\r\n';
 }
 
-function area(){return state.shape==='cylinder'?Math.PI*state.diameter**2/4:state.width*state.thickness;}
-function depth(){return state.shape==='cylinder'?state.diameter:state.thickness;}
-function readings(){
- const base=imported?imported.rows:runRows;
- return base.map(p=>({...p,stress:state.type==='bend'?(state.shape==='cylinder'?8*p.f*state.length/(Math.PI*state.diameter**3):3*p.f*state.length/(2*state.width*state.thickness**2)):p.f/area(),strain:state.type==='bend'?6*depth()*p.d/state.length**2*100:p.d/state.length*100}));
+function area(s=state){return s.shape==='cylinder'?Math.PI*s.diameter**2/4:s.width*s.thickness;}
+
+function readings(s=state){
+  const base=imported?imported.rows:runRows;
+  const bending=s.type==='bend';
+  const depth=s.shape==='cylinder'?s.diameter:s.thickness;
+  const stressFactor=bending
+    ? (s.shape==='cylinder'?8*s.length/(Math.PI*s.diameter**3):3*s.length/(2*s.width*s.thickness**2))
+    : 1/area(s);
+  const strainFactor=bending?600*depth/s.length**2:100/s.length;
+  return base.map(p=>({...p,stress:p.f*stressFactor,strain:p.d*strainFactor}));
 }
 function syncInputs(){el('position-source').value=state.positionSource;el('type').value=state.type;drawPresetChoices();for(const k of ['capture','width','thickness','length','diameter','shape','specimen'])el(k).value=state[k];el('speed').value=effectiveSpeed();el('sample-rate').value=state.sampleRate??'';el('sample-rate').placeholder=imported?'Not recorded':'';el('cameras-enabled').checked=state.camerasEnabled;el('target-source').value=state.targetSource;el('target-displacement').value=effectiveTarget();}
 function pointContent(p){return 'Frame '+(p.frame===null?'not recorded':String(p.frame).padStart(3,'0'))+' · '+p.time.toFixed(4)+' s · '+p.f.toFixed(1)+' N · '+p.d.toFixed(2)+' mm · '+p.stress.toFixed(2)+' MPa · '+p.strain.toFixed(3)+'%';}
@@ -362,6 +386,7 @@ el('position-source').onchange=()=>{
 el('target-source').onchange=()=>{if(['running','preparing'].includes(state.phase)||imported||loading)return;state.targetSource=el('target-source').value==='preset'&&hasPresetTarget()?'preset':'manual';invalidate();syncInputs();render();save();};
 el('target-displacement').onchange=()=>{if(['running','preparing'].includes(state.phase)||imported||loading||state.targetSource==='preset')return;const v=Number(el('target-displacement').value);if(!Number.isFinite(v)||v<.001||v>1000){el('validation').textContent='Displacement must be between 0.001 and 1000 mm.';syncInputs();return;}state.targetDisplacement=v;el('validation').textContent='';invalidate();syncInputs();render();save();};
 el('sample-rate').onchange=()=>{if(['running','preparing'].includes(state.phase)||imported||loading)return;const v=Number(el('sample-rate').value);if(!Number.isInteger(v)||v<1||v>1000){el('validation').textContent='Sampling rate must be a whole number between 1 and 1000 Hz.';syncInputs();return;}state.sampleRate=v;el('validation').textContent='';invalidate();syncInputs();render();save();};
+el('camera-mask').onchange=renderHardware;
 el('cameras-enabled').onchange=()=>{if(['running','preparing'].includes(state.phase)||imported||loading||el('cameras-enabled').disabled)return;state.camerasEnabled=el('cameras-enabled').checked;invalidate();syncInputs();render();save();};
 el('specimen').onchange=()=>{if(['running','preparing'].includes(state.phase)||loading)return;state.specimen=el('specimen').value.trim();invalidate();render();save();};
 el('start').onclick=async()=>{
@@ -371,7 +396,12 @@ el('start').onclick=async()=>{
  runError='';commandPending=true;render();
  try{
   const steps=Math.round(effectiveTarget()*6400),rate=Math.round(effectiveSpeed()*6400*1000/60);
-  await command('/api/run',{steps,rate_mhz:rate,source:state.positionSource,type:state.type,duration_ms:duration,interval_ms:interval,enabled:state.camerasEnabled?1:0});
+  const settings=csvSettings(state);
+  settings.speed=effectiveSpeed();
+  settings.capture=interval/1000;
+  const notes=selectedPreset()?.notes;
+  if(notes) settings['Procedure notes']=notes;
+  await command('/api/run',{camera_mask:el('camera-mask').value,settings:JSON.stringify(settings),steps,rate_mhz:rate,source:state.positionSource,type:state.type,duration_ms:duration,interval_ms:interval,enabled:state.camerasEnabled?1:0});
   imported=null;state.count=0;state.selected=0;state.phase='preparing';runError='';
   await pollController();
  }catch(error){runError=error.message}
@@ -410,13 +440,40 @@ for(const k of ['raw','calibrated'])el(k).onclick=()=>{state.raw=k==='raw';table
 el('sample').oninput=()=>{state.selected=Number(el('sample').value);inspect();};el('sample').onchange=save;
 for(const id of ['force-chart','stress-chart']){const select=e=>{const a=coords[id]||[];if(!a.length)return;const rect=el(id).getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;const distance=p=>(p.x-x)**2+(p.y-y)**2;state.selected=a.reduce((best,p)=>distance(p)<distance(best)?p:best,a[0]).i;inspect();};el(id).onpointermove=select;el(id).onclick=e=>{select(e);save();};}
 el('report').onclick=openReport;
+function downloadSettings() {
+  if (imported) return {settings:state, details:imported.details};
+  if (!hardware || runId!==hardware.test_id || runRows.length!==hardware.recorded) {
+    throw Error('Wait for all measurements to load.');
+  }
+  // Use the setup attached to these rows even after a refresh or a form edit.
+  const settings=hardware.run_settings ? JSON.parse(hardware.run_settings) : csvSettings(state);
+  validateCsvSettings(settings);
+  settings.positionSource=hardware.position_source ?? settings.positionSource;
+  if (!hardware.run_settings) settings.camerasEnabled=hardware.capture_enabled ?? settings.camerasEnabled;
+  const details={
+    'Test ID':runId,
+    'Run status':hardware.phase,
+    'Skipped samples':hardware.skipped,
+    'Selected cameras':({1:'Camera 1',2:'Camera 2',3:'Both'})[hardware.camera_mask],
+    'Procedure notes':settings['Procedure notes']
+  };
+  if (!hardware.run_settings) details['Setup source']='Current form (original setup unavailable)';
+  return {settings,details};
+}
 el('csv').onclick=()=>{
-  const rows=readings();if(!rows.length||['running','preparing'].includes(state.phase)||loading)return;
-  const blob=new Blob([encodeTestCsv(rows,{...state,camerasEnabled:imported?state.camerasEnabled:hardware?.capture_enabled,positionSource:imported?state.positionSource:hardware?.position_source},imported?imported.kind:'measured')],{type:'text/csv;charset=utf-8'});
+  if (commandPending || loading || hardware?.running || hardware?.preparing) return;
+  let setup;
+  try { setup=downloadSettings(); }
+  catch(error) { el('feedback').textContent='Cannot export CSV. '+error.message; return; }
+  const {settings,details}=setup;
+  const rows=readings(settings);
+  if (!rows.length) return;
+  const csv=encodeTestCsv(rows,settings,imported?.kind ?? 'measured',details);
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download=(state.specimen.replace(/[^a-z0-9_-]/gi,'_')||'test')+'-test.csv';
+  a.href=url;a.download=(settings.specimen.replace(/[^a-z0-9_-]/gi,'_')||'test')+'-test.csv';
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
-  el('feedback').textContent='CSV exported with all measurements and current specimen settings.';
+  el('feedback').textContent='CSV exported with measurements and test settings.';
 };
 el('import-csv').onclick=()=>{if(state.phase!=='running'&&!loading)el('csv-file').click();};
 el('csv-file').onchange=async()=>{
@@ -448,37 +505,45 @@ function renderHardware(){
  const running=hardware?.running===true,preparing=hardware?.preparing===true,busy=running||preparing;
  const cameras=hardware?.cameras||[];
  const cameraAvailable=online && cameras.some(c=>c.online);
- if(!cameraAvailable && !imported && !busy)state.camerasEnabled=false;
+ const selection=el('camera-mask');
+ if(hardware?.camera_count===1) selection.value='1';
+ if(busy && hardware?.camera_mask) selection.value=String(hardware.camera_mask);
+ const mask=Number(selection.value);
+ const missing=state.camerasEnabled && [1,2].some(id=>(mask & (1<<(id-1))) && !cameras.find(c=>c.id===id)?.online);
+ selection.disabled=!state.camerasEnabled||busy||commandPending||loading||!!imported||hardware?.camera_count===1;
  const capture=el('cameras-enabled');
- capture.checked=cameraAvailable && state.camerasEnabled;
- capture.disabled=!cameraAvailable||busy||commandPending||loading||!!imported;
+ capture.checked=state.camerasEnabled;
+ capture.disabled=(!cameraAvailable&&!capture.checked)||busy||commandPending||loading||!!imported;
  el('capture').disabled=capture.disabled||!capture.checked;
  const current=cameras.filter(c=>c.participant&&c.test===hardware?.test_id&&c.online&&c.sd);
  const imageCount=current.reduce((sum,c)=>sum+c.files,0);
  
  el('start').textContent=preparing?'Preparing…':'Start test';
- el('start').disabled=!online||hardware?.motor?.online===false||busy||commandPending||loading||targetOutOfRange();
+ el('start').disabled=missing||!online||hardware?.motor?.online===false||busy||commandPending||loading||targetOutOfRange();
  el('stop').disabled=!busy||commandPending;
  el('csv').disabled=!(imported || (hardware?.recorded && state.count===hardware.recorded))||busy||loading;
  el('images').disabled=!online||busy||commandPending||hardware?.capture_busy||!imageCount;
  el('source-label').textContent=!imported&&hardware?.skipped?hardware.skipped+' skipped samples':'';
  el('sampling-note').textContent=state.sampleRate?(1000/state.sampleRate).toFixed(2)+' ms sampling interval.':'Sampling rate not recorded.';
  el('target-note').textContent=effectiveTarget()+' mm at '+effectiveSpeed()+' mm/min · estimated duration '+testDuration().toFixed(2)+' s.';
- el('capture-note').textContent=capture.checked?'Starting clears previous images on participating cameras.':'';
+ el('capture-note').textContent=missing?'Selected camera offline. Check the connection or change the selection.':
+   capture.checked?'Selected cards are cleared. Each camera must save a reference image before motion.':'';
  const errors={sd_init_failed:'SD card unavailable',sd_clear_failed:'Unable to clear SD card',test_marker_failed:'Unable to prepare storage',image_directory_failed:'Storage unavailable',trigger_timeout:'No capture trigger received',capture_failed:'Capture failed',sd_write_failed:'Unable to save image'};
  el('camera-state').innerHTML=[1,2].map(id=>{
   const c=cameras.find(c=>c.id===id),available=online&&c?.online;
-  const label=!available?'Offline':c.preparation==='clearing'?'Clearing SD card':!c.sd?'SD card unavailable':c.error?(errors[c.error]||'Camera needs attention'):c.ready?'Online':'Preparing';
+  const label=preparing && hardware.camera_mask && !(hardware.camera_mask & (1<<(id-1)))?'Not selected':!available?'Status unavailable':c.preparation==='clearing'?'Clearing SD card':!c.sd?'SD card unavailable':c.error?(errors[c.error]||'Camera needs attention'):c.ready?'Ready':'Preparing';
   const light=available?'online':'offline';
-  return '<div class="camera-status-row"><span class="camera-light" data-status="'+light+'" aria-hidden="true"></span><div><strong>Camera '+id+'</strong><span class="note">'+label+'</span></div></div>';
+  return '<div class="device-row camera-status-row"><div><span>Camera '+id+'</span><span class="note">'+label+'</span></div>'+
+    '<span class="device-state"><i class="camera-light" data-status="'+light+'" aria-hidden="true"></i>'+
+    (available?'Online':'Offline')+'</span></div>';
  }).join('');
  const unavailable=hardware?.phase==='ready' && hardware?.motor?.online===false;
  el('phase').dataset.status=!online?'offline':imported?'imported':unavailable?'unavailable':hardware?.phase||'ready';
- el('camera-frames').textContent=preparing?'Preparing storage…':imageCount+' images in this test';
+ el('camera-frames').textContent=preparing?hardware.message:imageCount+' images in this test';
  const last=current.filter(c=>c.saved).at(-1);
  el('camera-last').textContent=last?'Image '+parseInt(last.saved.split('-')[1],16):'—';
  el('camera-last').title=last?last.saved:'';
- el('run-error').textContent=runError||(hardware?.phase==='error'?hardware.message:'');
+ el('run-error').textContent=runError||(hardware?.phase==='error'||(running&&hardware.camera_mask&&!hardware.capture_enabled)?hardware.message:'');
  el('download-note').textContent=imageCount?'Download images before the next capture run.':'';
  if(!imported){
   el('phase').textContent=!online?'Controller offline':unavailable?'Not ready':({ready:'Ready',preparing:'Preparing cameras',running:'Test running',complete:'Test complete',stopped:'Test stopped',error:'Test error'})[hardware?.phase]||'Ready';
@@ -487,6 +552,7 @@ function renderHardware(){
 }
 async function pollController(){
  if(polling)return;polling=true;
+ let connected=false;
  try{
   const response=await fetch('/api/status',{cache:'no-store',signal:AbortSignal.timeout(4000)});
   if(!response.ok)throw Error('Controller status unavailable');
@@ -496,7 +562,7 @@ async function pollController(){
     if(!imported){state.specimen='';el('specimen').value='';}
     state.camerasEnabled=false;runError='';runId=null;runRows=[];
   }
-  hardware=next;online=true;
+  hardware=next;online=true;connected=true;
   if(next.running||next.preparing){state.camerasEnabled=next.capture_enabled===true;state.positionSource=next.position_source;el('position-source').value=state.positionSource;imported=null;state.phase=next.preparing?'preparing':'running';state.count=0}
   else if(!imported)state.phase=next.phase;
   if(runId!==next.test_id){runRows=[];runId=next.test_id;if(!imported)state.selected=0}
@@ -511,7 +577,11 @@ async function pollController(){
    if(!imported)state.count=runRows.length;
   }
  }catch(error){online=false}
- finally{polling=false;render()}
+ finally{
+  el('controller-lamp').dataset.status=connected?'online':'offline';
+  el('controller-connection').textContent=connected?'Connected':'Disconnected';
+  polling=false;render();
+ }
 }
 function renderLive(sample){
  const cell=sample?.loadcell, dro=sample?.dro;

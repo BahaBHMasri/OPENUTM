@@ -56,8 +56,11 @@ void pulseTrigger(uint8_t participants) {
 
 #include "web_assets.h"
 bool runActive = false, runEnabled = false, runPreparing=false;
-uint8_t activeMask=0;
+constexpr uint8_t configuredMask=(1U<<CAMERA_COUNT)-1;
+uint8_t activeMask=0, requestedMask=0;
+bool referenceSaved=false;
 String currentTest;
+String runSettings;  // Same RAM lifetime as the measurement log.
 uint32_t testCounter=0, prepareStarted=0, preparePoll=0;
 int prepareCamera=1;
 bool prepareRequested=false;
@@ -116,9 +119,11 @@ void apiStatus() {
       +",\"participant\":"+String(participates(i+1)?"true":"false")+",\"test\":"+jsonText(c.test)+",\"preparation\":"+jsonText(c.preparation)
       +",\"files\":"+String(c.files)+",\"saved\":"+jsonText(c.saved)+",\"error\":"+jsonText(c.error)+"}";
   }
+  body += "],\"camera_mask\":" + String(requestedMask) + ",\"run_settings\":";
+  body += jsonText(runSettings);
   uint32_t skipped;
   size_t recorded=runlog::size(skipped);
-  body+="],\"recorded\":"+String(recorded)+",\"skipped\":"+String(skipped)+",\"loadcell\":"+loadcell::json()+",\"dro\":"+dro::json()+",\"motor\":"+motor::json()+",\"position_source\":"+jsonText(motor::pulseSource?"pulses":"dro")+"}";
+  body+=",\"recorded\":"+String(recorded)+",\"skipped\":"+String(skipped)+",\"loadcell\":"+loadcell::json()+",\"dro\":"+dro::json()+",\"motor\":"+motor::json()+",\"position_source\":"+jsonText(motor::pulseSource?"pulses":"dro")+"}";
   server.sendHeader("Cache-Control","no-store"); server.send(200,"application/json",body);
 }
 void startRun() {
@@ -136,21 +141,46 @@ void startRun() {
       !parseMillis(server.arg("rate_mhz"),1,wiremotion::MAX_RATE_MILLIHZ,rate)) {
     server.send(400,"text/plain","Check the motor settings. Maximum speed is 70.3125 mm/min at 6400 pulses/mm."); return;
   }
-  if (server.arg("enabled")=="1" && !std::any_of(cameras,cameras+CAMERA_COUNT,[](const CameraState& c){return c.online;})) {
-    server.send(409,"text/plain","No camera connected."); return;
+  const bool capture=server.arg("enabled")=="1";
+  uint32_t mask=configuredMask;
+  if (capture && (!configuredMask || (server.hasArg("camera_mask") &&
+      !parseMillis(server.arg("camera_mask"),1,configuredMask,mask)))) {
+    server.send(400,"text/plain","Invalid camera selection."); return;
+  }
+  // Check the entire requested set before clearing either card.
+  if (capture) {
+    for (int cam=1;cam<=CAMERA_COUNT;cam++) {
+      if (!(mask & (1U<<(cam-1)))) continue;
+      String body;
+      if (!ready(cam,body) || !cameras[cam-1].sd || !field(body,"armed").isEmpty()) {
+        server.send(409,"text/plain","Camera "+String(cam)+" is unavailable or busy. Test was not started.");
+        return;
+      }
+    }
   }
   if (!motor::available()) { server.send(409,"text/plain","Nano offline or moving. Check the UART connection."); return; }
   if (!sessionOK || testCounter==UINT32_MAX) { server.send(503,"text/plain","Cannot allocate a new test ID."); return; }
+  String settings = server.arg("settings");
+  if (settings.length() > 3072) { server.send(400,"text/plain","Test settings too large."); return; }
   char id[18]; snprintf(id,sizeof(id),"%08lx-%08lx",static_cast<unsigned long>(sessionID),static_cast<unsigned long>(++testCounter));
+  const String previousTest = currentTest;
+  const uint8_t previousMask = activeMask;
   currentTest=id; activeMask=0;
-  if (!saveTestSelection()) { lastResult="Cannot save test selection."; runPhase="error"; server.send(503,"text/plain",lastResult); return; }
+  if (!saveTestSelection()) {
+    currentTest = previousTest;
+    activeMask = previousMask;
+    server.send(503,"text/plain","Cannot save test selection.");
+    return;
+  }
+  runSettings = std::move(settings);
   motor::pulseSource=source=="pulses";
   motor::target=(type=="tensile"?1:-1)*int32_t(steps);
   motor::rate=rate;
   runlog::reset();
-  dro::tareForStart();
+  requestedMask=capture ? mask : 0;
+  referenceSaved=false;
   // A single persisted record invalidates all previous-test downloads before preparation.
-  runInterval=interval; runDuration=duration; runEnabled=server.arg("enabled")=="1";
+  runInterval=interval; runDuration=duration; runEnabled=capture;
   runElapsed=0; runPulses=0; prepareCamera=1; prepareRequested=false;
   prepareStarted=millis(); preparePoll=0; runPreparing=true; runPhase="preparing";
   lastResult=runEnabled ? "Preparing camera storage…" : "Preparing test…";
@@ -204,15 +234,54 @@ String jsonText(const String& input) {
   }
   return out+"\"";
 }
-void cancelCameras() { String body; for (int cam=1;cam<=CAMERA_COUNT;cam++) request(cam,"/cancel",body,true); }
+void cancelCameras() {
+  String body;
+  for (int cam=1;cam<=CAMERA_COUNT;cam++) if (participates(cam)) request(cam,"/cancel",body,true);
+}
+bool preparedForRun(int cam) {
+  const auto& c=cameras[cam-1];
+  return c.online && c.ready && c.sd && c.test==currentTest && c.preparation=="ready";
+}
 void prepareRunStep() {
   if (!runPreparing) return;
   if (millis()-prepareStarted>180000) { preparationFailed("Camera preparation timed out. Test was not started."); return; }
-  if (!runEnabled || prepareCamera>CAMERA_COUNT) {
+  while (prepareCamera<=CAMERA_COUNT && !(requestedMask & (1U<<(prepareCamera-1)))) ++prepareCamera;
+  if (prepareCamera>CAMERA_COUNT) {
+    if (runEnabled && (!requestedMask || activeMask!=requestedMask)) {
+      preparationFailed("Camera selection incomplete. Test was not started."); return;
+    }
+    if (runEnabled && !referenceSaved) {
+      lastResult="Saving reference image before motion…";
+      // Capture services /stop while waiting. A cancellation must never fall through to START.
+      const bool saved=captureImages();
+      if (!runPreparing) return;
+      if (!saved) { preparationFailed("Reference image failed. "+lastResult); return; }
+      referenceSaved=true;
+      ++runPulses;
+      Serial.printf("Reference saved on mask %u at %lu ms\n",activeMask,(unsigned long)millis());
+      return; // Service queued requests before starting motion.
+    }
     if (!saveTestSelection()) { preparationFailed("Cannot save prepared test. Test was not started."); return; }
+    // The first camera can disconnect while the second one is writing.
+    if (runEnabled) {
+      for (int cam=1;cam<=CAMERA_COUNT;cam++) {
+        if (!participates(cam)) continue;
+        const String reference=cameras[cam-1].saved;
+        String body;
+        if (reference.isEmpty() || !ready(cam,body) || !preparedForRun(cam) ||
+            cameras[cam-1].saved!=reference || !cameras[cam-1].error.isEmpty() || !field(body,"armed").isEmpty()) {
+          preparationFailed("Camera "+String(cam)+" lost readiness before motion."); return;
+        }
+        server.handleClient();
+        if (!runPreparing) return;
+      }
+    }
+    dro::tareForStart();
+    Serial.printf("Requesting motor START at %lu ms\n",(unsigned long)millis());
     if (!motor::start()) { preparationFailed("No Nano start acknowledgement. Check the motor link."); return; }
     runPreparing=false; runActive=true; runPhase="running";
-    runStart=millis(); runlog::begin(runStart,runDuration,motor::expected,motor::pulseSource); nextTrigger=runStart;
+    runStart=millis(); runlog::begin(runStart,runDuration,motor::expected,motor::pulseSource); nextTrigger=runStart+runInterval;
+    Serial.printf("Motion acknowledged, logging at %lu ms\n",(unsigned long)runStart);
     lastResult=activeMask ? "Test running." : "Test running without image capture.";
     return;
   }
@@ -220,18 +289,21 @@ void prepareRunStep() {
   preparePoll=millis(); String body; int cam=prepareCamera;
   int code=request(cam,"/status",body); updateCamera(cam,code,body);
   if (!prepareRequested) {
-    if (!cameras[cam-1].online) { ++prepareCamera; return; } // Offline cameras never join mid-test.
+    if (!cameras[cam-1].online) { preparationFailed("Camera "+String(cam)+" disconnected before preparation."); return; }
     if (!cameras[cam-1].sd || field(body,"camera_ready")!="1") { preparationFailed("Camera "+String(cam)+" is not ready. Check its storage and retry."); return; }
     // Do not start any trigger until every selected camera confirms the same test ID.
     code=request(cam,"/prepare",body,true,"test="+currentTest);
     if (code!=200 && code!=202) { preparationFailed("Camera "+String(cam)+" could not clear its card. Test was not started."); return; }
+    cameras[cam-1].ready=false;
+    cameras[cam-1].preparation="clearing";
     prepareRequested=true;
     lastResult="Clearing camera "+String(cam)+" SD card…";
     return;
   }
   if (!cameras[cam-1].online) { preparationFailed("Camera disconnected while preparing. Test was not started."); return; }
   if (cameras[cam-1].preparation=="error") { preparationFailed("SD cleanup failed on camera "+String(cam)+". Test was not started."); return; }
-  if (cameras[cam-1].test==currentTest && cameras[cam-1].preparation=="ready" && cameras[cam-1].ready) {
+  if (preparedForRun(cam)) {
+    Serial.printf("Camera %d prepared at %lu ms\n",cam,(unsigned long)millis());
     activeMask |= 1U<<(cam-1); ++prepareCamera; prepareRequested=false;
   }
 }
@@ -243,7 +315,7 @@ bool captureImagesImpl() {
   if (!sessionOK || sequence == UINT32_MAX) { lastResult = "Capture ID storage unavailable."; return false; }
   for (int cam=1;cam<=CAMERA_COUNT;cam++) {
     if (!participates(cam)) continue;
-    if (!ready(cam,body) || cameras[cam-1].test!=currentTest) { lastResult = "Camera " + String(cam) + " not ready: " + body; return false; }
+    if (!ready(cam,body) || !preparedForRun(cam)) { lastResult = "Camera " + String(cam) + " not ready: " + body; return false; }
   }
   char id[18]; snprintf(id,sizeof(id),"%08lx-%08lx",static_cast<unsigned long>(sessionID),static_cast<unsigned long>(++sequence));
   for (int cam=1;cam<=CAMERA_COUNT;cam++) {
@@ -262,11 +334,11 @@ bool captureImagesImpl() {
     server.handleClient();
     if (generation!=cancelGeneration) { cancelCameras(); lastResult="Capture wait stopped; check the SD card for this shot."; return false; }
     for (int cam=1;cam<=CAMERA_COUNT;cam++) {
-    if (!participates(cam)) continue;
+      if (!participates(cam)) continue;
       if (!saved[cam-1]) {
         int code=request(cam,"/status",body); updateCamera(cam,code,body);
         if (code==200) {
-          saved[cam-1]=field(body,"saved")==id;
+          saved[cam-1]=preparedForRun(cam) && cameras[cam-1].saved==id && cameras[cam-1].error.isEmpty();
           if (!saved[cam-1] && !field(body,"error").isEmpty()) {
             lastResult="Camera "+String(cam)+": "+field(body,"error"); cancelCameras(); return false;
           }
@@ -300,7 +372,7 @@ bool listFiles(std::vector<Entry>& entries, String& error) {
   for (int cam=1;cam<=CAMERA_COUNT;cam++) {
     if (!participates(cam)) continue;
     String body;
-    if (!ready(cam,body) || cameras[cam-1].test!=currentTest) { error="Camera " + String(cam) + " is not ready.\n" + body; return false; }
+    if (!ready(cam,body) || !preparedForRun(cam)) { error="Camera " + String(cam) + " is not ready.\n" + body; return false; }
     if (request(cam,"/list?test="+currentTest,body)!=200) { error="Could not list camera " + String(cam); return false; }
     int pos=0;
     while (pos < static_cast<int>(body.length())) {
@@ -447,7 +519,7 @@ void loop() {
     else if (motion.frame.phase==wiremotion::DONE) stopRun("complete");
     else if (runEnabled && activeMask && static_cast<int32_t>(now-nextTrigger)>=0) {
       if (captureImages()) ++runPulses;
-      else { runEnabled=false; lastResult="Image capture stopped. "+lastResult; }
+      else if (runActive) { runEnabled=false; lastResult="Image capture stopped. "+lastResult; }
       // Skip missed slots: never issue a burst to catch up after slow work.
       nextTrigger=runStart+((millis()-runStart)/runInterval+1)*runInterval;
     }

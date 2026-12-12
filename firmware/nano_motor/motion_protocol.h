@@ -4,7 +4,7 @@
 
 // Both boards are little-endian. All multibyte wire fields have fixed widths.
 namespace wiremotion {
-enum Type : uint8_t { START=1, STOP, HEARTBEAT, STATUS };
+enum Type : uint8_t { START=1, STOP, HEARTBEAT, STATUS, PANEL_INPUTS };
 enum Phase : uint8_t { IDLE, MOVING, DONE, HALTED, LINK_LOST };
 constexpr uint32_t STEPS_PER_MM = 6400;
 constexpr uint32_t MAX_RATE_MILLIHZ = 7500000;

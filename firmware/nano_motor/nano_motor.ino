@@ -14,9 +14,34 @@ volatile uint8_t phase=IDLE;
 uint32_t runId=0,lastContact=0,lastStatus=0;
 Parser parser;
 
+// D8/D9/D10: jog up/down/speed. D12/D11: NC upper/lower to ground.
+constexpr uint8_t upperPin=_BV(PB4), lowerPin=_BV(PB3);
+// A0 (PC0): normally closed software stop contact to ground.
+bool stopOpen() {
+  return PINC & _BV(PC0);
+}
+bool travelBlocked(int8_t direction) {
+  const uint8_t pins=PINB;
+  return stopOpen() || (pins & (direction>0 ? upperPin : lowerPin));
+}
+uint8_t panelInputs() {
+  const uint8_t pins=PINB;
+  // UART bits: jog up/down, upper/lower, stop, speed.
+  uint8_t flags=(~pins) & 3;
+  if (pins & upperPin) flags |= _BV(2);
+  if (pins & lowerPin) flags |= _BV(3);
+  if (stopOpen()) flags |= _BV(4);
+  if (!(pins & _BV(PB2))) flags |= _BV(5);
+  return flags;
+}
+
 ISR(TIMER1_COMPA_vect) {
   PORTD &= ~pulseMask;
   if (phase!=MOVING) return;
+  if (travelBlocked(increment)) {
+    phase=HALTED;
+    return;
+  }
   accumulator+=rate;
   if (accumulator<tickMilliHz) return;
   accumulator-=tickMilliHz;
@@ -34,6 +59,10 @@ void publish() {
   }
   f.stamp=millis();
   send(Serial,f);
+  Frame panel;
+  panel.type=PANEL_INPUTS;
+  panel.a=panelInputs();
+  send(Serial,panel);
   lastStatus=f.stamp;
 }
 void receiveCommand(const wiremotion::Frame& f) {
@@ -45,7 +74,7 @@ void receiveCommand(const wiremotion::Frame& f) {
       if (f.a>0) PORTD |= dirMask; else PORTD &= ~dirMask;
       increment=f.a>0?1:-1;
       remaining=abs(f.a); rate=f.b; accumulator=0;
-      leftCount=0; rightCount=0; phase=MOVING;
+      leftCount=0; rightCount=0; phase=travelBlocked(increment)?HALTED:MOVING;
     }
     publish();
   } else if (f.id==runId) {
@@ -59,6 +88,8 @@ void receiveCommand(const wiremotion::Frame& f) {
 void setup() {
   PORTD &= ~(pulseMask|dirMask|enableMask);
   DDRD |= pulseMask|dirMask|enableMask;
+  for (uint8_t pin=8;pin<=12;++pin) pinMode(pin,INPUT_PULLUP);
+  pinMode(A0,INPUT_PULLUP);
   Serial.begin(115200);
   TCCR1A=0; TCCR1B=0; TCNT1=0; OCR1A=999;
   TIFR1=_BV(OCF1A); TIMSK1=_BV(OCIE1A);
