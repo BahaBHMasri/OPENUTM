@@ -6,6 +6,7 @@ A student-built open source universal testing machine for polymers and low stren
 
 - [Bench operation guide](docs/operation.md) — check live readings, record a bench run and export the data.
 - [Results viewer](results-viewer/README.md) — open a saved test CSV, inspect the curves and export a PDF report.
+- [Circuit and hand-wiring guide](hardware/README.md) — Cirkit Designer project, full diagram, perfboard layout and connector pinout.
 
 ## Source layout
 
@@ -21,4 +22,4 @@ A student-built open source universal testing machine for polymers and low stren
 
 ### AI DISCLOSURE
 
-ChatGPT and Codex were used to help write and revise firmware and documentation, including the bench operation guide and the. Our team is responsible for the design decisions and for verifying how the machine performs on the bench.
+ChatGPT and Codex were used to help write and revise firmware and documentation, including the bench operation guide and the hand-wiring guide. Our team is responsible for the design decisions and for verifying how the machine performs on the bench.

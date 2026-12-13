@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" width="1200" height="820" font-family="Liberation Sans, Arial, sans-serif">
+<title>Open UTM perfboard placement and signal routes</title>
+<defs><pattern id="pads" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="2.8" fill="#ccd7da"/></pattern></defs>
+<rect width="1200" height="820" fill="white"/>
+<text x="50" y="52" font-size="32" font-weight="700" fill="#163249" text-anchor="start">OPEN UTM    /    Hand-wired controller</text>
+<text x="50" y="86" font-size="19" font-weight="400" fill="#163249" text-anchor="start">Component side    •    Suggested 150 × 100 mm perfboard    •    Each line represents a signal group</text>
+<rect x="50" y="130" width="1100" height="560" rx="16" fill="#f3f7f8" stroke="#98adb7" stroke-width="2"/><rect x="55" y="135" width="1090" height="550" fill="url(#pads)"/>
+<circle cx="78" cy="158" r="12" stroke="#849da7" stroke-width="4" fill="white"/>
+<circle cx="78" cy="662" r="12" stroke="#849da7" stroke-width="4" fill="white"/>
+<circle cx="1122" cy="158" r="12" stroke="#849da7" stroke-width="4" fill="white"/>
+<circle cx="1122" cy="662" r="12" stroke="#849da7" stroke-width="4" fill="white"/>
+<path d="M180 400 H245 M375 400 H415 M545 400 H575 M195 275 H390 V330 H575" fill="none" stroke="#00796e" stroke-width="5" stroke-linejoin="round"/>
+<path d="M260 215 V245 H470 V280 H575 M420 215 V230 H490 V260 H575" fill="none" stroke="#2758ab" stroke-width="5" stroke-linejoin="round"/>
+<path d="M545 450 H810 V510 H855" fill="none" stroke="#7245ab" stroke-width="5" stroke-linejoin="round"/>
+<path d="M920 215 V320 M1000 370 H1030 M1000 485 H1030 M1000 600 H1030" fill="none" stroke="#a1431a" stroke-width="5" stroke-linejoin="round"/>
+<rect x="60" y="235" width="135" height="80" rx="8" fill="#00796e"/>
+<text x="127.5" y="272.0" font-size="18" font-weight="700" fill="white" text-anchor="middle">J2   DRO</text>
+<text x="127.5" y="295.0" font-size="15" font-weight="400" fill="white" text-anchor="middle">CLK / DATA</text>
+<rect x="60" y="360" width="120" height="80" rx="8" fill="#00796e"/>
+<text x="120.0" y="397.0" font-size="18" font-weight="700" fill="white" text-anchor="middle">J1   Cell</text>
+<text x="120.0" y="420.0" font-size="15" font-weight="400" fill="white" text-anchor="middle">E±  /  A±</text>
+<rect x="245" y="345" width="130" height="110" rx="8" fill="#00796e"/>
+<text x="310.0" y="397.0" font-size="18" font-weight="700" fill="white" text-anchor="middle">HX711</text>
+<text x="310.0" y="420.0" font-size="15" font-weight="400" fill="white" text-anchor="middle">DAT / CLK</text>
+<rect x="415" y="355" width="130" height="125" rx="8" fill="#7245ab"/>
+<text x="480.0" y="414.5" font-size="18" font-weight="700" fill="white" text-anchor="middle">Level shift</text>
+<text x="480.0" y="437.5" font-size="15" font-weight="400" fill="white" text-anchor="middle">4 channels</text>
+<rect x="195" y="140" width="130" height="75" rx="8" fill="#2758ab"/>
+<text x="260.0" y="174.5" font-size="18" font-weight="700" fill="white" text-anchor="middle">J3   CAM 1</text>
+<text x="260.0" y="197.5" font-size="15" font-weight="400" fill="white" text-anchor="middle">GPIO 4</text>
+<rect x="355" y="140" width="130" height="75" rx="8" fill="#2758ab"/>
+<text x="420.0" y="174.5" font-size="18" font-weight="700" fill="white" text-anchor="middle">J4   CAM 2</text>
+<text x="420.0" y="197.5" font-size="15" font-weight="400" fill="white" text-anchor="middle">GPIO 5</text>
+<rect x="575" y="205" width="180" height="480" rx="8" fill="#163249"/>
+<text x="665.0" y="442.0" font-size="18" font-weight="700" fill="white" text-anchor="middle">ESP32-S3</text>
+<text x="665.0" y="465.0" font-size="15" font-weight="400" fill="white" text-anchor="middle">3.3 V logic</text>
+<rect x="580" y="120" width="170" height="77" rx="8" fill="#52697a"/>
+<text x="665.0" y="155.5" font-size="18" font-weight="700" fill="white" text-anchor="middle">Antenna</text>
+<text x="665.0" y="178.5" font-size="15" font-weight="400" fill="white" text-anchor="middle">Keep clear</text>
+<path d="M1030 625 H1015 V640 H755" fill="none" stroke="#a1431a" stroke-width="5" stroke-linejoin="round"/>
+<rect x="855" y="320" width="145" height="365" rx="8" fill="#163249"/>
+<text x="927.5" y="499.5" font-size="18" font-weight="700" fill="white" text-anchor="middle">Nano</text>
+<text x="927.5" y="522.5" font-size="15" font-weight="400" fill="white" text-anchor="middle">5 V logic</text>
+<rect x="835" y="140" width="170" height="75" rx="8" fill="#a1431a"/>
+<text x="920.0" y="174.5" font-size="18" font-weight="700" fill="white" text-anchor="middle">J6   Panel</text>
+<text x="920.0" y="197.5" font-size="15" font-weight="400" fill="white" text-anchor="middle">D8 – D12 / A0</text>
+<rect x="1030" y="330" width="110" height="80" rx="8" fill="#a1431a"/>
+<text x="1085.0" y="367.0" font-size="18" font-weight="700" fill="white" text-anchor="middle">J7   Left</text>
+<text x="1085.0" y="390.0" font-size="15" font-weight="400" fill="white" text-anchor="middle">D2 / 4 / 6</text>
+<rect x="1030" y="445" width="110" height="80" rx="8" fill="#a1431a"/>
+<text x="1085.0" y="482.0" font-size="18" font-weight="700" fill="white" text-anchor="middle">J8   Right</text>
+<text x="1085.0" y="505.0" font-size="15" font-weight="400" fill="white" text-anchor="middle">D3 / 5 / 7</text>
+<rect x="1030" y="560" width="110" height="80" rx="8" fill="#a1431a"/>
+<text x="1085.0" y="597.0" font-size="18" font-weight="700" fill="white" text-anchor="middle">J9   RST</text>
+<text x="1085.0" y="620.0" font-size="15" font-weight="400" fill="white" text-anchor="middle">Two resets</text>
+<rect x="155" y="595" width="200" height="80" rx="8" fill="#9b3644"/>
+<text x="255.0" y="632.0" font-size="18" font-weight="700" fill="white" text-anchor="middle">J5   Logic power</text>
+<text x="255.0" y="655.0" font-size="15" font-weight="400" fill="white" text-anchor="middle">5 V / GND from buck</text>
+<text x="665" y="663" font-size="18" font-weight="700" fill="white" text-anchor="middle">USB ↓</text>
+<text x="927" y="663" font-size="18" font-weight="700" fill="white" text-anchor="middle">USB ↓</text>
+<text x="315" y="530" font-size="17" font-weight="400" fill="#00796e" text-anchor="middle">Keep bridge wiring short</text>
+<text x="315" y="556" font-size="17" font-weight="400" fill="#7245ab" text-anchor="middle">Route UART beneath the S3</text>
+<text x="50" y="741" font-size="18" font-weight="700" fill="#163249" text-anchor="start">Route power separately. Give each camera its own 5 V and ground pair. Keep driver power and motor leads off this board.</text>
+<text x="50" y="780" font-size="18" font-weight="400" fill="#163249" text-anchor="start">Placement guide only. Verify socket spacing and pin labels on your modules. Flip left to right for the solder side.</text></svg>
