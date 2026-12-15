@@ -62,7 +62,7 @@ void task(void*) {
   }
 }
 void begin() {
-  port.begin(115200,SERIAL_8N1,11,10); // RX, TX
+  port.begin(115200,SERIAL_8N1,10,11); // RX, TX
   xTaskCreate(task,"motor-uart",3072,nullptr,2,nullptr);
 }
 bool available() {

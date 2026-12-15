@@ -3,6 +3,7 @@
 #include "soc/gpio_reg.h"
 #include "driver/gpio.h"
 #include <WiFi.h>
+#include <esp_system.h>
 #include <WebServer.h>
 #include <HTTPClient.h>
 #include <Preferences.h>
@@ -58,7 +59,8 @@ void pulseTrigger(uint8_t participants) {
 bool runActive = false, runEnabled = false, runPreparing=false;
 constexpr uint8_t configuredMask=(1U<<CAMERA_COUNT)-1;
 uint8_t activeMask=0, requestedMask=0;
-bool referenceSaved=false;
+bool referenceSaved=false, tareRequested=false;
+int32_t startReading=0;
 String currentTest;
 String runSettings;  // Same RAM lifetime as the measurement log.
 uint32_t testCounter=0, prepareStarted=0, preparePoll=0;
@@ -94,6 +96,7 @@ bool parseMillis(const String& text, uint32_t low, uint32_t high, uint32_t& resu
   result=number; return true;
 }
 void stopRun(const String& phase) {
+  loadcell::disarm();
   bool confirmed=motor::finish(runActive && phase!="complete");
   runlog::end();
   ++cancelGeneration;
@@ -121,6 +124,7 @@ void apiStatus() {
   }
   body += "],\"camera_mask\":" + String(requestedMask) + ",\"run_settings\":";
   body += jsonText(runSettings);
+  body += ",\"profiles\":"+cells::json();
   uint32_t skipped;
   size_t recorded=runlog::size(skipped);
   body+=",\"recorded\":"+String(recorded)+",\"skipped\":"+String(skipped)+",\"loadcell\":"+loadcell::json()+",\"dro\":"+dro::json()+",\"motor\":"+motor::json()+",\"position_source\":"+jsonText(motor::pulseSource?"pulses":"dro")+"}";
@@ -146,6 +150,13 @@ void startRun() {
   if (capture && (!configuredMask || (server.hasArg("camera_mask") &&
       !parseMillis(server.arg("camera_mask"),1,configuredMask,mask)))) {
     server.send(400,"text/plain","Invalid camera selection."); return;
+  }
+  auto cell=loadcell::snapshot();
+  if (!cells::matches() || !cell.countsPerN || !loadcell::fresh(cell) || !cell.raw || loadcell::saturated(cell.raw)) {
+    server.send(409,"text/plain","Select a calibrated profile and check the HX711."); return;
+  }
+  if (!cells::plausible(*cells::selected,cell.raw)) {
+    server.send(409,"text/plain","Unexpected unloaded reading. Verify the installed cell and retry."); return;
   }
   // Check the entire requested set before clearing either card.
   if (capture) {
@@ -178,7 +189,7 @@ void startRun() {
   motor::rate=rate;
   runlog::reset();
   requestedMask=capture ? mask : 0;
-  referenceSaved=false;
+  referenceSaved=false; tareRequested=false; startReading=cell.raw;
   // A single persisted record invalidates all previous-test downloads before preparation.
   runInterval=interval; runDuration=duration; runEnabled=capture;
   runElapsed=0; runPulses=0; prepareCamera=1; prepareRequested=false;
@@ -261,6 +272,20 @@ void prepareRunStep() {
       Serial.printf("Reference saved on mask %u at %lu ms\n",activeMask,(unsigned long)millis());
       return; // Service queued requests before starting motion.
     }
+    if (!tareRequested) {
+      tareRequested=true;
+      lastResult="Zeroing load cell. Keep the fixture unloaded and still…";
+      loadcell::collect(1,0);
+      return;
+    }
+    auto cell=loadcell::snapshot();
+    if (cell.operation) return;
+    if (!cell.tared || !loadcell::fresh(cell)) {
+      preparationFailed(String("Zero failed. ")+cell.message); return;
+    }
+    if (!cells::plausible(*cells::selected,cell.zero) || fabs(cell.zero-startReading)>loadcell::MAX_ZERO_SPAN) {
+      preparationFailed("Force changed during preparation. Unload the fixture and retry."); return;
+    }
     if (!saveTestSelection()) { preparationFailed("Cannot save prepared test. Test was not started."); return; }
     // The first camera can disconnect while the second one is writing.
     if (runEnabled) {
@@ -276,6 +301,7 @@ void prepareRunStep() {
         if (!runPreparing) return;
       }
     }
+    if (!loadcell::arm()) { preparationFailed("Load cell changed after zeroing. Check the fixture."); return; }
     dro::tareForStart();
     Serial.printf("Requesting motor START at %lu ms\n",(unsigned long)millis());
     if (!motor::start()) { preparationFailed("No Nano start acknowledgement. Check the motor link."); return; }
@@ -446,12 +472,36 @@ void download() {
   out.stop(); lastResult=ok ? "Download completed. Originals retained." : "Download interrupted. Please retry.";
   Serial.println(lastResult);
 }
+// Retry AP startup independently of sensor acquisition. Never reset the MCU or
+// disturb a running test because a station disconnects.
+uint32_t wifiWaitStart=0, wifiAttempts=0;
+void startNetwork() {
+  if (accessPointOK || millis()-wifiWaitStart<2000) return;
+  ++wifiAttempts;
+  const IPAddress ip(192,168,4,1);
+  bool ok=WiFi.mode(WIFI_AP) && WiFi.softAPConfig(ip,ip,IPAddress(255,255,255,0))
+      && WiFi.softAP(SSID,PASSWORD,1,false,4);
+  const uint32_t started=millis();
+  while (ok && !WiFi.AP.started() && millis()-started<1000) delay(10);
+  if (!ok || !WiFi.AP.started() || WiFi.softAPIP()!=ip || WiFi.softAPSSID()!=SSID) {
+    Serial.printf("AP startup attempt %lu failed. Retrying in 2 s.\n",(unsigned long)wifiAttempts);
+    WiFi.mode(WIFI_OFF);
+    wifiWaitStart=millis();
+    return;
+  }
+  WiFi.setSleep(false);
+  server.begin();
+  accessPointOK=true;
+  lastRefresh=millis();
+  Serial.printf("AP %s ready at http://192.168.4.1 on attempt %lu\n",SSID,(unsigned long)wifiAttempts);
+}
 void setup() {
   motor::begin();
   // No pull resistors or output drive while cameras boot or connect.
   pinMode(CAMERA1_TRIGGER_PIN,INPUT); pinMode(CAMERA2_TRIGGER_PIN,INPUT);
   idleTriggers();
-  Serial.begin(115200); delay(500);
+  Serial.begin(115200);
+  Serial.printf("ESP reset reason %d\n",(int)esp_reset_reason());
   dro::begin();
   loadcell::begin();
   if (prefs.begin("dic-controller",false)) {
@@ -462,11 +512,6 @@ void setup() {
     if (split==17) { currentTest=selection.substring(0,split); activeMask=selection.substring(split+1).toInt()&((1U<<CAMERA_COUNT)-1); }
     prefs.end();
   }
-  WiFi.mode(WIFI_AP);
-  accessPointOK = WiFi.softAPConfig(IPAddress(192,168,4,1), IPAddress(192,168,4,1), IPAddress(255,255,255,0))
-    && WiFi.softAP(SSID,PASSWORD,1,false,4);
-  WiFi.setSleep(false);
-  if (!accessPointOK) Serial.println("ERROR: Wi-Fi access point failed to start.");
   server.on("/",HTTP_GET,[]{ server.sendHeader("Content-Encoding","gzip"); server.sendHeader("Cache-Control","no-store"); server.send_P(200,"text/html",reinterpret_cast<const char*>(WEB_INDEX),sizeof(WEB_INDEX)); });
   server.on("/styles.css",HTTP_GET,[]{ server.sendHeader("Content-Encoding","gzip"); server.sendHeader("Cache-Control","no-store"); server.send_P(200,"text/css",reinterpret_cast<const char*>(WEB_CSS),sizeof(WEB_CSS)); });
   server.on("/app.js",HTTP_GET,[]{ server.sendHeader("Content-Encoding","gzip"); server.sendHeader("Cache-Control","no-store"); server.send_P(200,"application/javascript",reinterpret_cast<const char*>(WEB_JS),sizeof(WEB_JS)); });
@@ -478,9 +523,11 @@ void setup() {
   server.on("/loadcell",HTTP_GET,[]{ server.sendHeader("Cache-Control","no-store"); server.send_P(200,"text/html",LOAD_CELL_PAGE); });
   server.on("/api/loadcell",HTTP_GET,[]{
     String body=loadcell::json(); body.remove(body.length()-1);
+    body+=",\"profiles\":"+cells::json();
     body+=",\"test_busy\":"+String(loadcell::locked()?"true":"false")+"}";
     server.sendHeader("Cache-Control","no-store"); server.send(200,"application/json",body);
   });
+  server.on("/api/loadcell/profile",HTTP_POST,loadcell::profiles);
   server.on("/api/loadcell/tare",HTTP_POST,[]{ loadcell::adjust(1); });
   server.on("/api/loadcell/calibrate",HTTP_POST,[]{ loadcell::adjust(2); });
   server.on("/api/loadcell.csv",HTTP_GET,loadcell::csv);
@@ -489,6 +536,7 @@ void setup() {
   server.on("/api/stop",HTTP_POST,[]{ stopRun("stopped"); server.send(runPhase=="error"?503:200,"text/plain",runPhase=="error"?lastResult:String("Test stopped.")); });
   server.on("/status",HTTP_GET,[]{
     String report = String("Controller: ") + (accessPointOK ? "online" : "Wi-Fi error")
+      + "\nWi-Fi startup attempts: " + String(wifiAttempts) + "\nReset reason: " + String((int)esp_reset_reason())
       + "\nConnected Wi-Fi devices: " + String(WiFi.softAPgetStationNum())
       + "\nTrigger pulses sent: " + String(triggerCount) + "\n";
     if (CAMERA_COUNT == 0) report += "Cameras: not configured yet.\n";
@@ -503,19 +551,25 @@ void setup() {
     if (entries.empty()) { server.send(404,"text/plain","No saved images yet."); return; }
     server.send(200,"text/plain","Ready");
   });
-  server.on("/download",HTTP_GET,download); server.begin();
+  server.on("/download",HTTP_GET,download);
+  wifiWaitStart=millis();
   Serial.println("HX711: DT GPIO6, SCK GPIO7 via level shifter. Open /loadcell for tare, mass calibration and CSV.");
-  Serial.printf("\nDIC controller ready. Wi-Fi: %s\n",SSID);
+  Serial.println("Waiting 2 seconds before Wi-Fi startup.");
   Serial.println("Open http://192.168.4.1 . Send c over serial to trigger. Camera triggers: GPIO4 -> camera 1 U0T/GPIO1; GPIO5 -> camera 2 U0T/GPIO1.");
 }
 void loop() {
   dro::report();
+  loadcell::bootPreview();
+  if (!accessPointOK) { startNetwork(); delay(2); return; }
+  loadcell::persistCalibration();
   server.handleClient();
   prepareRunStep();
   if (runActive) {
     uint32_t now=millis();
     auto motion=motor::read();
-    if (motor::failed(motion)) { lastResult="Nano link lost or movement interrupted."; stopRun("error"); }
+    auto cell=loadcell::snapshot();
+    if (cell.fault) { lastResult=cell.fault; stopRun("error"); }
+    else if (motor::failed(motion)) { lastResult="Nano link lost or movement interrupted."; stopRun("error"); }
     else if (motion.frame.phase==wiremotion::DONE) stopRun("complete");
     else if (runEnabled && activeMask && static_cast<int32_t>(now-nextTrigger)>=0) {
       if (captureImages()) ++runPulses;

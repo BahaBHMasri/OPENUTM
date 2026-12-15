@@ -273,3 +273,6 @@ body{background:#081919;color:#c7c2ba}
   .project-credit { align-items: flex-start; flex-direction: column; gap: 10px; }
   .project-credit .university { padding: 0; border: 0; }
 }
+
+#lab-v2 #cell-note:empty{display:none}
+#lab-v2 #cell-note{color:#e99a52;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}

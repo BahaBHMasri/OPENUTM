@@ -212,6 +212,7 @@ function configuration(name,s,m) {
   const machine=[['Travel speed',withUnit(s.standard==='none'?s.speed:s.standardSpeed??s.speed,'mm/min')],
     ['Requested sampling rate',withUnit(s.sampleRate,'Hz')],['Displacement source',({dro:'DRO',pulses:'Motor pulses'})[s.positionSource] ?? s.positionSource],
     ['Cameras',s.camerasEnabled==null?null:s.camerasEnabled?'Enabled':'Disabled']];
+  if (s.loadCell) machine.push(['Load cell',s.loadCell],['Rated capacity',withUnit(s.cellCapacityKg,'kg')],['Force limit',withUnit(s.forceLimitN,'N')],['Calibration',s.forceModel||s.cellCalibrationDate],['Counts per newton',s.countsPerN]);
   if (s.camerasEnabled || s.capture!=null) machine.push(['Capture interval setting',withUnit(s.capture,'s')]);
   method.push(['Endpoint source',s.targetSource]);
   const target=s.targetSource==='preset' ? (s.standardStrain!=null && positive(s.length)?s.length*s.standardStrain/100:s.standardDisplacement) : s.targetDisplacement;
@@ -223,7 +224,7 @@ function configuration(name,s,m) {
   specimen.push([m?.[2]??'Reference length',withUnit(s.length,'mm')],['Original area',withUnit(sectionArea(s),'mm²')]);
   info('method-info',method); info('machine-info',machine); info('specimen-info',specimen);
   // The configuration cards already describe these settings and their active presets.
-  const covered = new Set(['type','standard','standardName','speed','standardSpeed','sampleRate',
+  const covered = new Set(['loadCell','forceModel','cellCapacityKg','forceLimitN','cellCalibrationDate','countsPerN','type','standard','standardName','speed','standardSpeed','sampleRate',
     'positionSource','camerasEnabled','capture','targetSource','targetDisplacement','standardStrain',
     'standardDisplacement','specimen','shape','diameter','width','thickness','length']);
   const extras = [];

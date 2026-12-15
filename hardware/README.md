@@ -35,8 +35,8 @@ Connect LV to S3 3V3, HV to regulated 5 V and both grounds to logic ground. Chec
 
 | Source | Direction | Destination |
 | --- | --- | --- |
-| S3 GPIO10 TX | LV → HV | Nano D0 RX |
-| Nano D1 TX | HV → LV | S3 GPIO11 RX |
+| S3 GPIO11 TX | LV → HV | Nano D0 RX |
+| Nano D1 TX | HV → LV | S3 GPIO10 RX |
 | S3 GPIO7 | LV → HV | HX711 SCK |
 | HX711 DAT | HV → LV | S3 GPIO6 |
 
